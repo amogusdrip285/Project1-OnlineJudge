@@ -8,10 +8,12 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import DataError
+from sqlalchemy.exc import DataError, IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger(__name__)
+
+UNIQUE_VIOLATION = "23505"  # Postgres SQLSTATE
 
 STATUS_TO_CODE: dict[int, str] = {
     400: "VALIDATION_ERROR",
@@ -82,6 +84,14 @@ async def _handle_data_error(request: Request, exc: DataError) -> JSONResponse:
     return error_response(400, "VALIDATION_ERROR", "Invalid input value")
 
 
+async def _handle_integrity_error(request: Request, exc: IntegrityError) -> JSONResponse:
+    # Safety net: services check duplicates first, but a concurrent request can still win.
+    logger.warning("Constraint violated on %s %s: %s", request.method, request.url.path, exc.orig)
+    if getattr(exc.orig, "sqlstate", None) == UNIQUE_VIOLATION:
+        return error_response(409, "CONFLICT", "Already exists")
+    return error_response(400, "VALIDATION_ERROR", "Invalid reference or value")
+
+
 async def _handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.exception("Unhandled error on %s %s", request.method, request.url.path, exc_info=exc)
     return error_response(500, "INTERNAL_ERROR", "Internal server error")
@@ -92,4 +102,5 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(StarletteHTTPException, _handle_http_exception)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
     app.add_exception_handler(DataError, _handle_data_error)
+    app.add_exception_handler(IntegrityError, _handle_integrity_error)
     app.add_exception_handler(Exception, _handle_unexpected_error)

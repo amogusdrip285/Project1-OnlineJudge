@@ -30,6 +30,7 @@ from app.models import (
     User,
 )
 from app.security import BCRYPT_ROUNDS, hash_password
+from app.services.testcase_storage import normalize_newlines
 
 logger = logging.getLogger("seed")
 
@@ -133,7 +134,7 @@ def _count_tests(folder: Path) -> int:
 
 def _copy_lf(source: Path, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
+    target.write_bytes(normalize_newlines(source.read_bytes()))
 
 
 def _create_problem(db: Session, contest: Contest, folder: Path, meta: dict) -> Problem:

@@ -68,3 +68,29 @@ def test_wrong_method_returns_envelope(test_client: TestClient) -> None:
 
     assert response.status_code == 405
     assert response.json()["error"]["code"] == "METHOD_NOT_ALLOWED"
+
+
+class _FakeDriverError(Exception):
+    def __init__(self, sqlstate: str) -> None:
+        super().__init__("constraint detail")
+        self.sqlstate = sqlstate
+
+
+@pytest.mark.parametrize(
+    ("sqlstate", "status", "code"),
+    [("23505", 409, "CONFLICT"), ("23503", 400, "VALIDATION_ERROR")],
+)
+def test_integrity_error_maps_to_envelope(
+    app: FastAPI, sqlstate: str, status: int, code: str
+) -> None:
+    from sqlalchemy.exc import IntegrityError
+
+    @app.get("/api/_test/integrity")
+    def violate() -> None:
+        raise IntegrityError("INSERT ...", {}, _FakeDriverError(sqlstate))
+
+    response = TestClient(app, raise_server_exceptions=False).get("/api/_test/integrity")
+
+    assert response.status_code == status
+    assert response.json()["error"]["code"] == code
+    assert "INSERT" not in response.text
