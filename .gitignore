@@ -23,3 +23,6 @@ data/problems/*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Personal progress reports (not pushed)
+docs/reports/
