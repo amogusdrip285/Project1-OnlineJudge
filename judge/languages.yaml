@@ -1,0 +1,8 @@
+cpp17:
+  source_file: main.cpp
+  compile: ["g++", "-O2", "-std=c++17", "-pipe", "-o", "main", "main.cpp"]
+  run: ["./main"]
+python3:
+  source_file: main.py
+  compile: null
+  run: ["python3", "main.py"]

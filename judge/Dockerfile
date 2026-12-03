@@ -1,12 +1,13 @@
-# PLACEHOLDER (Person A, Day 0) — Person B replaces this with the real judge image
-# (g++, python3, sandboxing). It only exists so `docker compose up` works on Day 0.
 FROM python:3.12-slim
 
-ENV PYTHONUNBUFFERED=1
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends g++ \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
-COPY judge ./judge
+RUN pip install --no-cache-dir "psycopg[binary]>=3.1" pyyaml
+COPY . .
 
-RUN useradd --create-home --uid 10002 judge
-USER judge
-
-CMD ["python", "-m", "judge.main"]
+# Runs as root ON PURPOSE: the worker drops each submission's process to uid 10002
+# (see judge/sandbox.py). The container has no internet (compose `internal` network).
+CMD ["python", "main.py"]
