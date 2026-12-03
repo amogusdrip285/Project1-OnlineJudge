@@ -362,6 +362,7 @@ models must match this section **field for field**.
 | 404 | `NOT_FOUND` | — |
 | 409 | `CONFLICT` | Duplicate username/code |
 | 413 | `SOURCE_TOO_LARGE` | Source > `MAX_SOURCE_BYTES` |
+| 413 | `FILE_TOO_LARGE` | Testcase zip upload > 10 MB |
 | 429 | `RATE_LIMITED` | Submitted again within `SUBMIT_COOLDOWN_SECONDS` |
 | 500 | `INTERNAL_ERROR` | Never leak stack traces |
 
@@ -494,6 +495,17 @@ While `PENDING`/`JUDGING`: `score` 0, `results` `[]`, `judged_at` `null`.
 | `POST /api/admin/problems` | `{code, title, statement_md, level, time_limit_ms, memory_limit_mb}` | 201 problem object |
 | `POST /api/admin/problems/{id}/testcases` | multipart `file` (zip), optional form field `sample_count` (first N are samples) | 201 `{ "testcase_count": 10 }` |
 | `POST /api/admin/contests/{id}/problems` | `{problem_id, max_points, order_index}` | 201 `{contest_id, problem_id, max_points, order_index}` |
+
+- Contest object: `{id, code, title, description, start_time, end_time, is_public}`.
+  Problem object: `{id, code, title, statement_md, level, time_limit_ms, memory_limit_mb}`.
+- `code`: 1–50 chars of `A-Z a-z 0-9 _ -`; duplicate → 409. `title`: 1–200 chars, not blank.
+  `end_time` must be after `start_time`; times without a zone are taken as UTC.
+- Optional with defaults: `description` `""`, `is_public` `true`, `start_time`/`end_time` `null`,
+  `time_limit_ms` 1000 (100–10000), `memory_limit_mb` 256 (16–1024).
+- Attach: `max_points` 1–10000, `order_index` ≥ 0; unknown contest/problem → 404; already attached → 409.
+- Testcase zip: rules in §5, max 500 tests, 50 MB unzipped, 10 MB upload (413 `FILE_TOO_LARGE`); disk error → 503 `STORAGE_ERROR`.
+  Any broken rule → 400 with the reason, and the existing testcases are kept. A good upload
+  **replaces** all testcases of the problem (old per-test results of past submissions are deleted with them).
 
 ### 6.3 Keeping both sides in sync
 
