@@ -1,12 +1,21 @@
-# PLACEHOLDER (Person A, Day 0) — Person C replaces this with the Vite + React app.
-# It only serves a static page on port 5173 so `docker compose up` works on Day 0.
-FROM python:3.12-alpine
 
-WORKDIR /site
-COPY placeholder/ ./
+# Use Node.js 20 Alpine image
+FROM node:20-alpine
 
-RUN adduser -D -u 10003 web
-USER web
+# Set working directory
+WORKDIR /app
 
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy application source
+COPY . .
+
+# Expose Vite development port
 EXPOSE 5173
-CMD ["python", "-m", "http.server", "5173", "--bind", "0.0.0.0"]
+
+# Start Vite development server
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
