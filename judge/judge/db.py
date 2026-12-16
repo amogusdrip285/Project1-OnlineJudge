@@ -98,17 +98,23 @@ def load_problem(conn: psycopg.Connection, problem_id: int) -> ProblemInfo:
     return ProblemInfo(row[0], row[1], [CaseRow(*c) for c in cases])
 
 
+class JobLostError(Exception):
+    """The submission is no longer JUDGING (stale recovery gave it to another worker)."""
+
+
 def save_verdict(
     conn: psycopg.Connection,
     submission_id: int,
     verdict: SubmissionVerdict,
     outcomes: Sequence[TestOutcome],
 ) -> None:
-    """Write per-test rows and the final submission update in ONE transaction (§7.1)."""
+    """Write per-test rows and the final submission update in ONE transaction (§7.1).
+
+    The update only applies while the row is still JUDGING. If 0 rows match, the whole
+    transaction is rolled back and JobLostError is raised (WEEK2_PLAN §3.3).
+    """
     with conn.transaction():
-        conn.execute(
-            "DELETE FROM submission_results WHERE submission_id = %s", (submission_id,)
-        )
+        conn.execute("DELETE FROM submission_results WHERE submission_id = %s", (submission_id,))
         if outcomes:
             with conn.cursor() as cur:
                 cur.executemany(
@@ -120,10 +126,10 @@ def save_verdict(
                         for o in outcomes
                     ],
                 )
-        conn.execute(
+        cur = conn.execute(
             "UPDATE submissions SET status = %s, score = %s, tests_passed = %s,"
             " tests_total = %s, time_ms = %s, memory_kb = %s, compile_output = %s,"
-            " judged_at = now() WHERE id = %s",
+            " judged_at = now() WHERE id = %s AND status = 'JUDGING'",
             (
                 verdict.status,
                 verdict.score,
@@ -135,3 +141,5 @@ def save_verdict(
                 submission_id,
             ),
         )
+        if cur.rowcount == 0:
+            raise JobLostError(f"submission {submission_id} is no longer JUDGING")

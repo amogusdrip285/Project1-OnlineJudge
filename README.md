@@ -60,7 +60,7 @@ python scripts/smoke_test.py   # login -> submit A+B -> AC -> points updated
 | Folder | Owner | What |
 |---|---|---|
 | `backend/` | A | FastAPI REST API, DB models, Alembic migrations |
-| `judge/` | B | Judge worker (compile, run, verdicts) — *placeholder for now* |
+| `judge/` | B | Judge worker (compile, sandboxed run, verdicts, scoring) |
 | `frontend/` | C | React app — *placeholder for now* |
 | `data/seed/problems/` | all | Sample problems + testcases committed to git |
 | `docs/` | all | Plans and specs — start with [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) |
@@ -86,6 +86,29 @@ New migration (after changing `app/models/`):
 
 ```bash
 uv run alembic revision -m "f01 leaderboard"   # then write upgrade()/downgrade()
+```
+
+## Judge development
+
+```bash
+cd judge
+uv sync                      # install deps into judge/.venv
+uv run ruff check . && uv run ruff format .
+uv run pytest                # pure unit tests (Linux/DB tests skip automatically on Windows)
+```
+
+Full test suite (sandbox rlimits, uid drop, verdict samples, seed solutions) inside Docker (Linux):
+
+```bash
+docker build --target test -t oj-judge-test judge
+docker run --rm -v "$PWD/data/seed:/data/seed:ro" oj-judge-test
+```
+
+DB tests (requires a disposable Postgres DB with backend migrations applied):
+
+```bash
+cd backend && DATABASE_URL=postgresql://oj:change-me@127.0.0.1:5432/oj_judge_test uv run alembic upgrade head
+cd ../judge && TEST_DATABASE_URL=postgresql://oj:change-me@127.0.0.1:5432/oj_judge_test uv run pytest tests/test_db.py
 ```
 
 ## Workflow

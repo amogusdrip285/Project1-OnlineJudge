@@ -1,13 +1,33 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends g++ \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
-RUN pip install --no-cache-dir "psycopg[binary]>=3.1" pyyaml
-COPY . .
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
+# The venv is only for the worker itself. Submissions run with PATH=/usr/local/bin:/usr/bin:/bin
+# (judge/sandbox.py), so user code gets the plain system python3 without psycopg etc.
+ENV PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH="/opt/venv/bin:$PATH"
+
+WORKDIR /app
+COPY pyproject.toml uv.lock .python-version ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+# --- Test image: `docker build --target test -t oj-judge-test judge && docker run --rm oj-judge-test`
+FROM base AS test
+RUN uv sync --frozen --no-install-project
+COPY . .
+CMD ["python", "-m", "pytest", "-v"]
+
+# --- Runtime image (default target, used by docker compose) ---
+FROM base AS runtime
+COPY . .
 # Runs as root ON PURPOSE: the worker drops each submission's process to uid 10002
 # (see judge/sandbox.py). The container has no internet (compose `internal` network).
 CMD ["python", "main.py"]

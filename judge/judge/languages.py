@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "languages.yaml"
+ALLOWED_KEYS = {"source_file", "compile", "run"}
 
 
 @dataclass(frozen=True)
@@ -16,15 +17,33 @@ class LanguageConfig:
     run: tuple[str, ...]
 
 
+def _command(name: str, key: str, value: object) -> tuple[str, ...]:
+    if not isinstance(value, list) or not value or not all(isinstance(v, str) for v in value):
+        raise ValueError(f"language {name!r}: {key!r} must be a non-empty list of strings")
+    return tuple(value)
+
+
+def _parse(name: str, cfg: object) -> LanguageConfig:
+    if not isinstance(cfg, dict):
+        raise ValueError(f"language {name!r}: config must be a mapping")
+    unknown = set(cfg) - ALLOWED_KEYS
+    if unknown:
+        raise ValueError(f"language {name!r}: unknown keys {sorted(unknown)}")
+    source_file = cfg.get("source_file")
+    if not isinstance(source_file, str) or not source_file or "/" in source_file:
+        raise ValueError(f"language {name!r}: 'source_file' must be a plain file name")
+    compile_cmd = cfg.get("compile")
+    return LanguageConfig(
+        name=name,
+        source_file=source_file,
+        compile=None if compile_cmd is None else _command(name, "compile", compile_cmd),
+        run=_command(name, "run", cfg.get("run")),
+    )
+
+
 def load_languages(path: Path | None = None) -> dict[str, LanguageConfig]:
+    """Load and validate languages.yaml. Raises ValueError on a malformed file."""
     raw = yaml.safe_load((path or DEFAULT_PATH).read_text(encoding="utf-8"))
-    languages: dict[str, LanguageConfig] = {}
-    for name, cfg in raw.items():
-        compile_cmd = cfg.get("compile")
-        languages[name] = LanguageConfig(
-            name=name,
-            source_file=cfg["source_file"],
-            compile=tuple(compile_cmd) if compile_cmd else None,
-            run=tuple(cfg["run"]),
-        )
-    return languages
+    if not isinstance(raw, dict) or not raw:
+        raise ValueError("languages.yaml must map language names to configs")
+    return {str(name): _parse(str(name), cfg) for name, cfg in raw.items()}

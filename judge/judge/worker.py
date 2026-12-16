@@ -11,7 +11,7 @@ from judge import db
 from judge.config import JudgeSettings, load_settings
 from judge.engine import CaseFiles, judge_source
 from judge.languages import LanguageConfig, load_languages
-from judge.verdict import aggregate_submission
+from judge.verdict import SubmissionVerdict, aggregate_submission
 
 log = logging.getLogger("judge.worker")
 STALE_CHECK_EVERY_SECONDS = 60
@@ -21,6 +21,8 @@ def _resolve_inside(root: Path, relative: str) -> Path:
     path = (root / relative).resolve()
     if not path.is_relative_to(root.resolve()):
         raise ValueError(f"testcase path escapes PROBLEMS_DIR: {relative}")
+    if not path.is_file():
+        raise FileNotFoundError(f"testcase file missing: {relative}")
     return path
 
 
@@ -29,14 +31,19 @@ def process_job(
     settings: JudgeSettings,
     languages: dict[str, LanguageConfig],
     job: db.Job,
-) -> None:
-    """Judge one claimed job. Any unexpected error becomes verdict SE (§7.2 rule 2)."""
+) -> SubmissionVerdict | None:
+    """Judge one claimed job. Any unexpected error becomes verdict SE (§7.2 rule 2).
+
+    Returns the saved verdict, or None if the job was taken away (stale recovery).
+    """
+    start = time.monotonic()
     try:
         language = languages.get(job.language)
         if language is None:
             raise LookupError(f"unsupported language {job.language!r}")
         problem = db.load_problem(conn, job.problem_id)
         root = Path(settings.problems_dir)
+        # Resolve every file BEFORE compiling: a missing testcase is SE, not a partial score.
         cases = [
             CaseFiles(
                 c.testcase_id,
@@ -61,11 +68,24 @@ def process_job(
         verdict = aggregate_submission(max_points=job.max_points, outcomes=[], system_error=True)
         outcomes = []
 
-    db.save_verdict(conn, job.id, verdict, outcomes)
+    try:
+        db.save_verdict(conn, job.id, verdict, outcomes)
+    except db.JobLostError:
+        log.warning("submission %s: no longer JUDGING, result discarded", job.id)
+        return None
+    total_ms = int((time.monotonic() - start) * 1000)
     log.info(
-        "submission %s -> %s score=%s %s/%s",
-        job.id, verdict.status, verdict.score, verdict.tests_passed, verdict.tests_total,
+        "submission id=%s lang=%s status=%s score=%s/%s tests=%s/%s total_ms=%s",
+        job.id,
+        job.language,
+        verdict.status,
+        verdict.score,
+        job.max_points,
+        verdict.tests_passed,
+        verdict.tests_total,
+        total_ms,
     )
+    return verdict
 
 
 def main() -> None:
@@ -108,4 +128,9 @@ def main() -> None:
                 conn.close()
             conn = None
             time.sleep(2)
+        except Exception:
+            # Never let one bad job kill the worker; the job stays JUDGING and stale
+            # recovery hands it out again later.
+            log.exception("unexpected error in judge loop, continuing")
+            time.sleep(1)
     log.info("judge stopped")

@@ -1,8 +1,6 @@
 from judge.compare import outputs_match
 from judge.verdict import TestOutcome, aggregate_submission, decide_test_verdict
 
-TestOutcome.__test__ = False  # not a pytest class
-
 
 def outcomes(*verdicts):
     return [TestOutcome(i + 1, v, 10 * (i + 1), 100 * (i + 1)) for i, v in enumerate(verdicts)]
@@ -41,6 +39,21 @@ def test_compare_rules():
 
 def test_decide_priority():
     kw = dict(actual_output="1", expected_output="1")
-    assert decide_test_verdict(timed_out=True, memory_exceeded=True, exit_code=1, signal_num=None, **kw) == "TLE"
-    assert decide_test_verdict(timed_out=False, memory_exceeded=False, exit_code=1, signal_num=None, **kw) == "RE"
-    assert decide_test_verdict(timed_out=False, memory_exceeded=False, exit_code=0, signal_num=None, **kw) == "AC"
+    assert (
+        decide_test_verdict(
+            timed_out=True, memory_exceeded=True, exit_code=1, signal_num=None, **kw
+        )
+        == "TLE"
+    )
+    assert (
+        decide_test_verdict(
+            timed_out=False, memory_exceeded=False, exit_code=1, signal_num=None, **kw
+        )
+        == "RE"
+    )
+    assert (
+        decide_test_verdict(
+            timed_out=False, memory_exceeded=False, exit_code=0, signal_num=None, **kw
+        )
+        == "AC"
+    )
