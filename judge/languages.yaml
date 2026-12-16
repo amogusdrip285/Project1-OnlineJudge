@@ -4,5 +4,6 @@ cpp17:
   run: ["./main"]
 python3:
   source_file: main.py
-  compile: null
+  # Syntax check only (no bytecode is used at run time): a syntax error is CE, not RE.
+  compile: ["python3", "-m", "py_compile", "main.py"]
   run: ["python3", "main.py"]
