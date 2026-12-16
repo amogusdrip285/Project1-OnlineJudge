@@ -7,6 +7,7 @@ Isolation layers (the container itself has no internet, see docker-compose `inte
   * rlimits: CPU, address space, file size, process count, no core dumps
 """
 
+import contextlib
 import math
 import os
 import resource
@@ -18,7 +19,7 @@ from pathlib import Path
 
 SANDBOX_UID = 10002
 MIB = 1024 * 1024
-AS_SLACK_MB = 32  # address space needed by the runtime itself, on top of the problem limit
+AS_SLACK_MB = 64  # address space needed by the runtime itself, on top of the problem limit
 MAX_PROCESSES = 64
 WALL_GRACE_SECONDS = 0.5  # wall-clock allowance beyond the CPU limit (catches sleeping programs)
 STDERR_KEEP_BYTES = 4096
@@ -85,15 +86,11 @@ def _child_setup(*, cpu_s: int | None, as_bytes: int | None, fsize_bytes: int, n
 
 
 def _kill_group(pid: int) -> None:
-    try:
+    with contextlib.suppress(ProcessLookupError, PermissionError):
         os.killpg(pid, signal.SIGKILL)
-    except (ProcessLookupError, PermissionError):
-        pass
 
 
-def compile_source(
-    command: tuple[str, ...], workdir: Path, timeout_s: int
-) -> tuple[bool, str]:
+def compile_source(command: tuple[str, ...], workdir: Path, timeout_s: int) -> tuple[bool, str]:
     """Run the compiler. Returns (success, combined stdout+stderr)."""
     log_path = workdir / "compile.log"
     with log_path.open("wb") as log:
@@ -104,9 +101,7 @@ def compile_source(
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
-            preexec_fn=_child_setup(
-                cpu_s=None, as_bytes=None, fsize_bytes=64 * MIB, nproc=128
-            ),
+            preexec_fn=_child_setup(cpu_s=None, as_bytes=None, fsize_bytes=64 * MIB, nproc=128),
         )
         try:
             proc.wait(timeout=timeout_s)
@@ -171,7 +166,9 @@ def run_program(
     exit_code = None if signal_num is not None else os.WEXITSTATUS(status)
 
     truncated = out_path.stat().st_size > max_output_bytes
-    if signal_num == signal.SIGXFSZ:
+    if truncated or signal_num == signal.SIGXFSZ:
+        # Output limit hit. C++ gets SIGXFSZ; Python ignores that signal and fails with
+        # OSError(EFBIG) instead, so a non-zero exit here is the limit, not a real RE.
         truncated, signal_num, exit_code = True, None, 0
 
     with out_path.open("rb") as f:

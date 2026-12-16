@@ -14,6 +14,8 @@ MAX_COMPILE_OUTPUT_BYTES = 10 * 1024
 class TestOutcome:
     """Result for a single testcase execution."""
 
+    __test__ = False  # name starts with "Test" but this is not a pytest class
+
     testcase_id: int
     verdict: str
     time_ms: int

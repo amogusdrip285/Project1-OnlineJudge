@@ -43,9 +43,7 @@ def judge_source(
         write_source(workdir, language.source_file, source_code)
 
         if language.compile:
-            ok, output = compile_source(
-                language.compile, workdir, settings.compile_timeout_seconds
-            )
+            ok, output = compile_source(language.compile, workdir, settings.compile_timeout_seconds)
             if not ok:
                 verdict = aggregate_submission(
                     max_points=max_points,
