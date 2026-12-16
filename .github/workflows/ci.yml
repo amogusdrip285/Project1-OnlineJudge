@@ -34,20 +34,60 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest --cov=app --cov=scripts --cov-report=term-missing --cov-fail-under=80
 
-  # B and C: add `judge` and `frontend` jobs here once your folders have tests.
+  judge:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: oj
+          POSTGRES_PASSWORD: oj
+          POSTGRES_DB: oj_judge_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://oj:oj@localhost:5432/oj_judge_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      # The judge never owns the schema: apply the backend's migrations (WEEK2_PLAN D11).
+      - name: Migrate test database
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://oj:oj@localhost:5432/oj_judge_test
+        run: uv sync --frozen && uv run alembic upgrade head
+      - name: Lint
+        working-directory: judge
+        run: |
+          uv sync --frozen
+          uv run ruff check .
+          uv run ruff format --check .
+      # Tests run inside the judge image as root, exactly like production, so the uid drop,
+      # rlimits and the sample verdict suite are tested for real.
+      - name: Build judge test image
+        run: docker build --target test -t oj-judge-test judge
+      - name: Tests (verdict samples, seed solutions, DB)
+        run: >-
+          docker run --rm --network host
+          -e TEST_DATABASE_URL
+          -v "$PWD/data/seed:/data/seed:ro"
+          oj-judge-test python -m pytest -v -rs
+
+  # C: add the `frontend` job here once frontend/ has tests.
 
   compose:
     runs-on: ubuntu-latest
-    needs: backend
+    needs: [backend, judge]
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
       - run: docker compose up -d --build --wait --wait-timeout 180
       - run: curl -fsS http://localhost:8000/api/health
-      # Until B's real judge is merged, the fake judge marks submissions AC so the smoke test
-      # can run. B: delete this step when judge/ judges for real (never run both together).
-      - name: Start fake judge (temporary)
-        run: docker compose exec -d backend python -m scripts.fake_judge
+      # The real judge container judges the submission (fake_judge.py is no longer used in CI).
       - name: Smoke test (login -> submit A+B -> AC -> points)
         run: python3 scripts/smoke_test.py
       - if: failure()
