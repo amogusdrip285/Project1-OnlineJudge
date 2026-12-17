@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     Contest,
+    ContestParticipant,
     ContestProblem,
     Problem,
     Submission,
@@ -14,6 +15,7 @@ from app.models import (
     User,
 )
 from app.security import create_access_token, hash_password
+from tests.conftest import TEST_JWT_SECRET
 
 FAST_BCRYPT_ROUNDS = 4  # the minimum; keeps tests fast
 DEFAULT_PASSWORD = "secret123"
@@ -141,3 +143,15 @@ def make_result(
     db.add(result)
     db.flush()
     return result
+
+
+def headers(user: User) -> dict[str, str]:
+    """Auth header signed with the test secret."""
+    return auth_header(user, TEST_JWT_SECRET)
+
+
+def make_participant(db: Session, contest: Contest, user: User) -> ContestParticipant:
+    link = ContestParticipant(contest_id=contest.id, user_id=user.id)
+    db.add(link)
+    db.flush()
+    return link

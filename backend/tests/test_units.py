@@ -7,7 +7,7 @@ import pytest
 
 from app.pagination import PageParams
 from app.schemas import _to_utc_iso
-from app.services.problems import _like_pattern
+from app.services.problems import like_pattern
 from app.services.testcase_storage import SAMPLE_MAX_BYTES, read_sample_file, resolve_inside
 
 
@@ -16,8 +16,8 @@ def test_page_offset() -> None:
     assert PageParams(page=3, size=10).offset == 20
 
 
-def test_like_pattern_escapes_wildcards() -> None:
-    assert _like_pattern("a%b_c\\d") == "%a\\%b\\_c\\\\d%"
+def testlike_pattern_escapes_wildcards() -> None:
+    assert like_pattern("a%b_c\\d") == "%a\\%b\\_c\\\\d%"
 
 
 def test_utc_iso_uses_z_suffix_and_whole_seconds() -> None:

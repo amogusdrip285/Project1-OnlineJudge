@@ -81,7 +81,7 @@ def test_create_contest_returns_201_and_contest(
 
     assert response.status_code == 201
     body = response.json()
-    assert body == {"id": body["id"], **CONTEST_BODY}
+    assert body == {"id": body["id"], **CONTEST_BODY, "show_leaderboard": True}
     assert db.get(Contest, body["id"]).code == "w3contest"
 
 
@@ -146,7 +146,12 @@ def test_create_problem_returns_201_and_problem(
 
     assert response.status_code == 201
     body = response.json()
-    assert body == {"id": body["id"], **PROBLEM_BODY}
+    assert body == {
+        "id": body["id"],
+        **PROBLEM_BODY,
+        "checker_type": "exact",
+        "float_epsilon": 1e-6,
+    }
     assert db.get(Problem, body["id"]).title == "Sum of N numbers"
 
 

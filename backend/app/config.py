@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     seed_dir: str = "/data/seed/problems"
     max_source_bytes: int = 65536
     submit_cooldown_seconds: int = 5
+    run_cooldown_seconds: int = 3  # F2
+    run_max_input_bytes: int = 65536  # F2
 
     @model_validator(mode="after")
     def _require_real_secret_in_production(self) -> "Settings":

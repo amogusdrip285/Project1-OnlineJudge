@@ -180,6 +180,7 @@ PLAGIARISM_MIN_SIMILARITY=0.5   # judge: F11, pairs below this are not stored
 | 403 | `CONTEST_NOT_STARTED` | F3: student opens problems/submits before `start_time` |
 | 403 | `CONTEST_ENDED` | F3: student submits after `end_time` |
 | 403 | `LEADERBOARD_HIDDEN` | F1: `show_leaderboard=false` and user is not admin |
+| 413 | `INPUT_TOO_LARGE` | F2: run input > `RUN_MAX_INPUT_BYTES` |
 
 ---
 
@@ -487,6 +488,66 @@ and runs a load test: 30 submissions at once, all judged correctly, none judged 
 - **F19 `isolate` sandbox:** run each test with [isolate](https://github.com/ioi/isolate)
   (cgroups-based, used by IOI) instead of plain `setrlimit`.
 - **F20 Dark mode:** MUI theme toggle, saved in localStorage.
+
+---
+
+## 4b. Backend notes (A) — what is live on the API
+
+All endpoints of F1–F3, F5–F13 are implemented. Swagger: `http://localhost:8000/docs`.
+Details that the sections above leave open, decided here so B and C can rely on them:
+
+**Who counts in class results.** Leaderboard (F1), CSV export (F5) and problem stats (F8) leave
+out users with role `admin`, so a teacher testing solutions doesn't appear in the class results.
+They only count problems still attached to the contest. For a **private** contest they list
+exactly the current participants (a removed student drops out; the CSV also lists participants
+who never submitted).
+
+**Extra fields (additive, nothing removed)**
+- `GET /api/contests/{id}` also returns `show_leaderboard` (C hides the tab when `false`).
+- Admin contest object: + `show_leaderboard`. Admin problem object and problem detail:
+  + `checker_type`, `float_epsilon`.
+- `languages` in problem detail is now `["cpp17","python3","c11","java17"]` (F4; B adds the judge side).
+
+**Extra endpoints (needed by the admin UI)**
+
+| Method & path | Request | Response |
+|---|---|---|
+| `PATCH /api/admin/contests/{id}` | any of `title, description, start_time, end_time, is_public, show_leaderboard` | 200 contest object |
+| `PATCH /api/admin/problems/{id}` | any of `title, statement_md, level, time_limit_ms, memory_limit_mb, checker_type, float_epsilon` | 200 problem object |
+
+Only the fields sent change. `start_time`/`end_time` may be `null` (no limit); other fields may
+not. `code` can't be changed. `float_epsilon` is 1e-12 … 1.
+
+**Response bodies the sections above don't spell out**
+- F2 `POST .../run`: order of checks is 404 → F3 (403) → language/source (400/413) → input
+  size (413 `INPUT_TOO_LARGE`) → cooldown (429). The run cooldown is separate from the submit
+  cooldown. `GET /api/runs/{id}` for someone else's run → 404. Runs older than 24 h are deleted
+  on backend start.
+- F6 `POST /api/admin/users/import`: always 200 for a readable CSV. If any row is bad, nothing
+  is saved, `created/existing/added_to_contest` are 0 and `errors` lists every bad line (the
+  header is line 1). A file problem (not UTF-8, wrong header, no rows, > 1000 rows) → 400;
+  > 1 MB → 413 `FILE_TOO_LARGE`. Usernames: 1–50 chars of `A-Z a-z 0-9 _ . -`. Existing users are
+  not changed. `added_to_contest` counts users who were not participants yet. Usernames and
+names are trimmed; passwords are kept exactly as typed.
+- F6 `POST /api/admin/contests/{id}/participants` → 200 `{ "added": 2 }` (new participants only);
+  an unknown user id → 404. `DELETE .../participants/{user_id}` for a non-participant → 404.
+  `GET /api/admin/users` and `.../participants` → page of `{id, username, full_name, role, created_at}`,
+  sorted by username, default `size` 20. `search` matches username or full name.
+- F6 `POST /api/auth/change-password`: wrong old password → **400** (not 401, so the frontend
+  doesn't log the user out).
+- F7 both rejudge endpoints → 202 `{ "count": n }` (n = submissions reset; PENDING/JUDGING skipped).
+- F9 `POST /api/admin/problems/{id}/checker` → 201 `{ "size_bytes": 1234 }`. Max 256 KB, UTF-8,
+  CRLF → LF. It only saves the file: then set `checker_type: "custom"` with PATCH. Choosing
+`custom` before the file is uploaded → 400, and `POST /api/admin/problems` accepts only
+`exact`/`float` (the file can't exist before the problem does).
+- F11 `POST .../plagiarism` while a job for the same problem is still PENDING/RUNNING returns
+  that job's id instead of queuing a second one.
+- F10 `sample` is `{input, expected, output}`; each part is cut to 4 KB and is `null` if the file
+  can't be read or the judge stored no `output_preview`.
+- F12 `solved_count` = distinct problems with an `AC` submission (all contests); `by_verdict`
+  counts judged submissions only.
+- F13 `GET /api/contests/{id}/announcements` is a plain list (not paginated); the contest must be
+  visible to the user. `POST` → 201 `{id, title, body_md, created_at}`; title 1–200 chars.
 
 ---
 

@@ -4,6 +4,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Double,
     ForeignKey,
     Integer,
     Text,
@@ -12,13 +13,16 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import expression
 
-from app.constants import LEVELS, sql_in
+from app.constants import CHECKER_TYPES, LEVELS, sql_in
 from app.models.base import Base, created_at_column
 
 
 class Problem(Base):
     __tablename__ = "problems"
-    __table_args__ = (CheckConstraint(sql_in("level", LEVELS), name="level"),)
+    __table_args__ = (
+        CheckConstraint(sql_in("level", LEVELS), name="level"),
+        CheckConstraint(sql_in("checker_type", CHECKER_TYPES), name="checker_type"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     code: Mapped[str] = mapped_column(Text, unique=True)
@@ -27,6 +31,9 @@ class Problem(Base):
     level: Mapped[str] = mapped_column(Text)
     time_limit_ms: Mapped[int] = mapped_column(Integer, server_default="1000")
     memory_limit_mb: Mapped[int] = mapped_column(Integer, server_default="256")
+    # F9: how the judge compares output; a custom checker lives at <id>/checker.cpp.
+    checker_type: Mapped[str] = mapped_column(Text, server_default="exact")
+    float_epsilon: Mapped[float] = mapped_column(Double, server_default="1e-06")
     created_at: Mapped[datetime] = created_at_column()
 
 

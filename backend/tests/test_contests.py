@@ -37,7 +37,9 @@ def test_list_shape_and_problem_count(api: TestClient, db: Session) -> None:
     response = api.get("/api/contests", headers=auth_header(student, TEST_JWT_SECRET))
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    assert body["items"][0].pop("server_time").endswith("Z")
+    assert body == {
         "items": [
             {
                 "id": contest.id,
@@ -46,6 +48,7 @@ def test_list_shape_and_problem_count(api: TestClient, db: Session) -> None:
                 "start_time": "2026-09-01T00:00:00Z",
                 "end_time": "2027-01-15T00:00:00Z",
                 "problem_count": 3,
+                "status": "running",
             }
         ],
         "page": 1,
@@ -104,13 +107,17 @@ def test_detail_shape(api: TestClient, db: Session) -> None:
         f"/api/contests/{contest.id}", headers=auth_header(make_user(db), TEST_JWT_SECRET)
     )
 
-    assert response.json() == {
+    body = response.json()
+    assert body.pop("server_time").endswith("Z")
+    assert body == {
         "id": contest.id,
         "code": contest.code,
         "title": "Weekly",
         "description": "Weekly exercises",
         "start_time": None,
         "end_time": None,
+        "status": "running",
+        "show_leaderboard": True,
     }
 
 

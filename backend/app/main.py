@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.errors import register_error_handlers
-from app.routers import admin, auth, contests, health
+from app.routers import admin, admin_tools, admin_users, auth, contests, health, runs, users
 
 API_PREFIX = "/api"
 
@@ -22,7 +22,17 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     register_error_handlers(app)
-    for router in (health.router, auth.router, contests.router, admin.router):
+    routers = (
+        health.router,
+        auth.router,
+        contests.router,
+        runs.router,
+        users.router,
+        admin.router,
+        admin_users.router,
+        admin_tools.router,
+    )
+    for router in routers:
         app.include_router(router, prefix=API_PREFIX)
     return app
 

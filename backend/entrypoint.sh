@@ -7,6 +7,8 @@ set -e
 umask 027
 chmod -R o-rwx "${PROBLEMS_DIR:-/data/problems}" 2>/dev/null || true
 alembic upgrade head
+# F2: test runs are throwaway; drop those older than 24 h.
+python -m scripts.cleanup_test_runs
 if [ "${SEED_ON_START:-false}" = "true" ]; then
   python -m scripts.seed
 fi

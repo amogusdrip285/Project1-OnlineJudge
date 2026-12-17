@@ -1,9 +1,26 @@
-"""Points earned = the user's best score per problem in a contest (MASTER_PLAN §6.2)."""
+"""Points earned = the user's best score per problem in a contest (MASTER_PLAN §6.2).
 
-from sqlalchemy import func, select
+Contest-wide tables (leaderboard F1, CSV export F5, problem stats F8) leave out admins, so a
+teacher testing their own solutions doesn't show up in the class results.
+"""
+
+from dataclasses import dataclass
+from datetime import datetime
+
+from sqlalchemy import Subquery, and_, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Submission
+from app.deps import ADMIN_ROLE
+from app.models import ContestProblem, Submission, User
+
+
+@dataclass(frozen=True)
+class BestScore:
+    user_id: int
+    problem_id: int
+    score: int  # MAX(score)
+    attempts: int  # number of submissions
+    reached_at: datetime | None  # first submission that reached `score`; None when score is 0
 
 
 def best_scores(db: Session, user_id: int, contest_id: int) -> dict[int, int]:
@@ -14,3 +31,73 @@ def best_scores(db: Session, user_id: int, contest_id: int) -> dict[int, int]:
         .group_by(Submission.problem_id)
     ).all()
     return {problem_id: score for problem_id, score in rows}
+
+
+def _student_best_subquery(contest_id: int) -> Subquery:
+    """(user_id, problem_id, best, attempts, max_points) for students, attached problems only."""
+    return (
+        select(
+            Submission.user_id,
+            Submission.problem_id,
+            func.max(Submission.score).label("best"),
+            func.count().label("attempts"),
+            ContestProblem.max_points,
+        )
+        .join(User, User.id == Submission.user_id)
+        .join(
+            ContestProblem,
+            and_(
+                ContestProblem.contest_id == Submission.contest_id,
+                ContestProblem.problem_id == Submission.problem_id,
+            ),
+        )
+        .where(Submission.contest_id == contest_id, User.role != ADMIN_ROLE)
+        .group_by(Submission.user_id, Submission.problem_id, ContestProblem.max_points)
+        .subquery("best")
+    )
+
+
+def contest_best_scores(db: Session, contest_id: int) -> list[BestScore]:
+    """Every student's best score per problem of the contest, with attempts and the time the
+    best score was first reached (for the leaderboard tie-break). Two queries in total."""
+    best = _student_best_subquery(contest_id)
+    reached = (
+        select(
+            Submission.user_id,
+            Submission.problem_id,
+            func.min(Submission.created_at).label("reached_at"),
+        )
+        .join(
+            best,
+            and_(
+                best.c.user_id == Submission.user_id,
+                best.c.problem_id == Submission.problem_id,
+                best.c.best == Submission.score,
+            ),
+        )
+        .where(Submission.contest_id == contest_id, best.c.best > 0)
+        .group_by(Submission.user_id, Submission.problem_id)
+        .subquery("reached")
+    )
+    rows = db.execute(
+        select(
+            best.c.user_id, best.c.problem_id, best.c.best, best.c.attempts, reached.c.reached_at
+        ).outerjoin(
+            reached,
+            and_(reached.c.user_id == best.c.user_id, reached.c.problem_id == best.c.problem_id),
+        )
+    ).all()
+    return [BestScore(*row) for row in rows]
+
+
+def problem_stats(db: Session, contest_id: int) -> dict[int, tuple[int, int]]:
+    """{problem_id: (solved_count, attempted_count)} over students (FEATURES F8)."""
+    best = _student_best_subquery(contest_id)
+    rows = db.execute(
+        select(
+            best.c.problem_id,
+            func.count().filter(best.c.best >= best.c.max_points),
+            func.count(),
+        ).group_by(best.c.problem_id)
+    ).all()
+    return {problem_id: (solved, attempted) for problem_id, solved, attempted in rows}

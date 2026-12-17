@@ -198,3 +198,23 @@ def install_tests(
         for leftover in (staging, failed) if keep_backup else (staging, failed, backup):
             if leftover.exists():
                 _remove_tree(leftover)
+
+
+CHECKER_FILE = "checker.cpp"
+
+
+def checker_exists(problems_dir: str | Path, problem_id: int) -> bool:
+    return resolve_inside(problems_dir, f"{problem_id}/{CHECKER_FILE}").is_file()
+
+
+def write_checker(problems_dir: str | Path, problem_id: int, source: bytes) -> None:
+    """F9: save `<problem_id>/checker.cpp` atomically (write a temp file, then rename), so
+    the judge never compiles a half-written checker."""
+    folder = resolve_inside(problems_dir, str(problem_id))
+    folder.mkdir(parents=True, exist_ok=True)
+    temp = folder / f".{CHECKER_FILE}-{uuid.uuid4().hex}"
+    try:
+        temp.write_bytes(normalize_newlines(source))
+        temp.replace(folder / CHECKER_FILE)
+    finally:
+        temp.unlink(missing_ok=True)

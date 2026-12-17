@@ -33,6 +33,13 @@ MVP_TABLES = {
     "submissions",
     "submission_results",
 }
+FEATURE_TABLES = {
+    "test_runs",
+    "contest_participants",
+    "plagiarism_jobs",
+    "plagiarism_pairs",
+    "announcements",
+}
 
 
 @pytest.fixture
@@ -64,7 +71,7 @@ def test_upgrade_creates_all_mvp_tables(db_url: str) -> None:
     finally:
         engine.dispose()
 
-    assert tables >= MVP_TABLES
+    assert tables >= MVP_TABLES | FEATURE_TABLES
 
 
 @pytest.mark.usefixtures("migrated_db")
@@ -91,4 +98,4 @@ def test_downgrade_removes_all_tables(alembic_config: Config, db_url: str) -> No
         engine.dispose()
         command.upgrade(alembic_config, "head")  # leave the shared test DB usable
 
-    assert not (MVP_TABLES & tables)
+    assert not ((MVP_TABLES | FEATURE_TABLES) & tables)

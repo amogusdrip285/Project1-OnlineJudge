@@ -79,7 +79,7 @@ def test_submit_python(api: TestClient, student: User, contest: Contest, problem
 def test_submit_unknown_language_is_400(
     api: TestClient, student: User, contest: Contest, problem: Problem
 ) -> None:
-    response = _submit(api, student, contest, problem, language="java17")
+    response = _submit(api, student, contest, problem, language="rust")
 
     assert response.status_code == 400
     assert "language" in response.json()["error"]["message"]
@@ -274,8 +274,22 @@ def test_detail_of_judged_submission_has_sorted_results(
     assert body["source_code"] == "int main() {}"
     assert body["judged_at"] == "2026-11-20T09:40:03Z"
     assert body["results"] == [
-        {"order_index": 1, "verdict": "AC", "time_ms": 3, "memory_kb": 3300},
-        {"order_index": 2, "verdict": "TLE", "time_ms": 3, "memory_kb": 3300},
+        {
+            "order_index": 1,
+            "verdict": "AC",
+            "time_ms": 3,
+            "memory_kb": 3300,
+            "is_sample": False,
+            "sample": None,
+        },
+        {
+            "order_index": 2,
+            "verdict": "TLE",
+            "time_ms": 3,
+            "memory_kb": 3300,
+            "is_sample": False,
+            "sample": None,
+        },
     ]
 
 

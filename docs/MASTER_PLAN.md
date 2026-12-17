@@ -340,7 +340,7 @@ models must match this section **field for field**.
 | Timestamps | ISO 8601 UTC strings, e.g. `"2026-11-20T09:49:00Z"` |
 | Auth | `Authorization: Bearer <token>` on every endpoint except `/auth/login` |
 | Pagination | query `page` (starts at **1**), `size` (default 5, max 100) |
-| Enum values | `level`: `easy/medium/hard`; `language`: `cpp17/python3`; `status`: as in §7.2 |
+| Enum values | `level`: `easy/medium/hard`; `language`: `cpp17/python3/c11/java17` (c11, java17 from F4); `status`: as in §7.2 |
 
 **Paginated response envelope**
 

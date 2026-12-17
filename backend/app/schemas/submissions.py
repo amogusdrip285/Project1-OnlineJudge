@@ -41,11 +41,22 @@ class SubmissionListItem(ApiModel):
     created_at: UtcDatetime
 
 
+class SampleResult(ApiModel):
+    """F10. Each part is cut to 4 KB; a part is null if its file can't be read or the judge
+    stored no output (e.g. an older submission)."""
+
+    input: str | None
+    expected: str | None
+    output: str | None
+
+
 class TestResultOut(ApiModel):
     order_index: int
     verdict: str
     time_ms: int
     memory_kb: int
+    is_sample: bool  # F10
+    sample: SampleResult | None  # F10: null for hidden tests
 
 
 class SubmissionDetail(ApiModel):

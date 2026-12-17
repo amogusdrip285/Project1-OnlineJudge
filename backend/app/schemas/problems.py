@@ -3,6 +3,7 @@ from typing import Literal
 from app.schemas import ApiModel, Page
 
 Level = Literal["easy", "medium", "hard"]
+CheckerType = Literal["exact", "float", "custom"]
 
 
 class ProblemListItem(ApiModel):
@@ -13,6 +14,8 @@ class ProblemListItem(ApiModel):
     max_points: int
     points_earned: int
     is_complete: bool
+    solved_count: int  # F8: students with full score
+    attempted_count: int  # F8: students with at least one submission
 
 
 class ProblemPage(Page[ProblemListItem]):
@@ -37,3 +40,5 @@ class ProblemDetail(ApiModel):
     points_earned: int
     samples: list[SampleTest]
     languages: list[str]
+    checker_type: CheckerType  # F9
+    float_epsilon: float  # F9

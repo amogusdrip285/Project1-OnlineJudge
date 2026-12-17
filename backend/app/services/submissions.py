@@ -1,55 +1,33 @@
 """Submit + read submissions. The backend only INSERTs PENDING rows (MASTER_PLAN §4.3)."""
 
-import math
-
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.constants import LANGUAGES
 from app.deps import CurrentUser
 from app.errors import AppError
-from app.models import Problem, Submission, SubmissionResult, Testcase, User
+from app.models import Problem, Submission, SubmissionResult, Testcase
 from app.pagination import PageParams
 from app.schemas import Page
 from app.schemas.submissions import (
+    SampleResult,
     SubmissionDetail,
     SubmissionListItem,
     SubmitResponse,
     TestResultOut,
 )
-from app.services.contests import get_visible_contest
+from app.services.contests import ensure_accepting_submissions, get_visible_contest, utc_now
+from app.services.limits import enforce_cooldown, validate_source
 from app.services.problems import get_contest_problem
+from app.services.testcase_storage import read_sample_file
 
 PENDING = "PENDING"
 
 
 def _check_cooldown(db: Session, user_id: int, cooldown_seconds: int) -> None:
-    # Lock the user's row so two parallel submits can't both pass the check.
-    db.execute(select(User.id).where(User.id == user_id).with_for_update())
-    elapsed = db.scalar(
-        select(func.extract("epoch", func.now() - func.max(Submission.created_at))).where(
-            Submission.user_id == user_id
-        )
+    enforce_cooldown(
+        db, user_id, Submission.created_at, Submission.user_id, cooldown_seconds, "submitting"
     )
-    if elapsed is None:
-        return
-    remaining = cooldown_seconds - float(elapsed)
-    if remaining > 0:
-        seconds = max(1, math.ceil(remaining))
-        raise AppError(429, "RATE_LIMITED", f"Please wait {seconds} s before submitting again")
-
-
-def _validate_source(language: str, source_code: str, max_bytes: int) -> None:
-    if language not in LANGUAGES:
-        allowed = ", ".join(LANGUAGES)
-        raise AppError(400, "VALIDATION_ERROR", f"language: must be one of {allowed}")
-    if not source_code.strip():
-        raise AppError(400, "VALIDATION_ERROR", "source_code: must not be empty")
-    if len(source_code.encode()) > max_bytes:
-        raise AppError(
-            413, "SOURCE_TOO_LARGE", f"Source code is too large (max {max_bytes // 1024} KB)"
-        )
 
 
 def submit(
@@ -61,8 +39,9 @@ def submit(
     source_code: str,
     settings: Settings,
 ) -> SubmitResponse:
-    _, max_points = get_contest_problem(db, contest_id, problem_id, user)
-    _validate_source(language, source_code, settings.max_source_bytes)
+    contest, _, max_points = get_contest_problem(db, contest_id, problem_id, user)
+    ensure_accepting_submissions(contest, user, utc_now())
+    validate_source(language, source_code, settings.max_source_bytes)
     _check_cooldown(db, user.id, settings.submit_cooldown_seconds)
 
     submission = Submission(
@@ -124,7 +103,22 @@ def list_submissions(
     return Page(items=items, page=params.page, size=params.size, total=total)
 
 
-def get_submission(db: Session, submission_id: int, user: CurrentUser) -> SubmissionDetail:
+def _sample_block(
+    problems_dir: str, testcase: Testcase, result: SubmissionResult
+) -> SampleResult | None:
+    """F10: input/expected/output for sample tests only; hidden tests never show data."""
+    if not testcase.is_sample:
+        return None
+    return SampleResult(
+        input=read_sample_file(problems_dir, testcase.input_path),
+        expected=read_sample_file(problems_dir, testcase.output_path),
+        output=result.output_preview,
+    )
+
+
+def get_submission(
+    db: Session, submission_id: int, user: CurrentUser, problems_dir: str
+) -> SubmissionDetail:
     row = db.execute(
         select(Submission, Problem.title)
         .join(Problem, Problem.id == Submission.problem_id)
@@ -136,7 +130,7 @@ def get_submission(db: Session, submission_id: int, user: CurrentUser) -> Submis
     sub, title = row
 
     results = db.execute(
-        select(Testcase.order_index, SubmissionResult)
+        select(Testcase, SubmissionResult)
         .join(Testcase, Testcase.id == SubmissionResult.testcase_id)
         .where(SubmissionResult.submission_id == sub.id)
         .order_by(Testcase.order_index)
@@ -160,11 +154,13 @@ def get_submission(db: Session, submission_id: int, user: CurrentUser) -> Submis
         judged_at=sub.judged_at,
         results=[
             TestResultOut(
-                order_index=order_index,
+                order_index=testcase.order_index,
                 verdict=result.verdict,
                 time_ms=result.time_ms,
                 memory_kb=result.memory_kb,
+                is_sample=testcase.is_sample,
+                sample=_sample_block(problems_dir, testcase, result),
             )
-            for order_index, result in results
+            for testcase, result in results
         ],
     )

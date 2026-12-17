@@ -8,7 +8,9 @@ from app.deps import AppSettings, AuthUser, DbSession
 from app.pagination import PageParams, page_params
 from app.params import NO_NUL_PATTERN, IdPath, OptionalIdQuery
 from app.schemas import Page
+from app.schemas.announcements import AnnouncementOut
 from app.schemas.contests import ContestDetail, ContestListItem
+from app.schemas.leaderboard import LeaderboardPage
 from app.schemas.problems import ProblemDetail, ProblemPage
 from app.schemas.submissions import (
     SubmissionDetail,
@@ -16,17 +18,19 @@ from app.schemas.submissions import (
     SubmitRequest,
     SubmitResponse,
 )
-from app.services import contests, problems, submissions
+from app.services import announcements, contests, leaderboard, problems, submissions
 
 CONTEST_PAGE_SIZE = 5
 PROBLEM_PAGE_SIZE = 5
 SUBMISSION_PAGE_SIZE = 10
+LEADERBOARD_PAGE_SIZE = 50
 MAX_SEARCH_LENGTH = 100
 
 SearchQuery = Annotated[str | None, Query(max_length=MAX_SEARCH_LENGTH, pattern=NO_NUL_PATTERN)]
 ContestPageParams = Annotated[PageParams, page_params(CONTEST_PAGE_SIZE)]
 ProblemPageParams = Annotated[PageParams, page_params(PROBLEM_PAGE_SIZE)]
 SubmissionPageParams = Annotated[PageParams, page_params(SUBMISSION_PAGE_SIZE)]
+LeaderboardPageParams = Annotated[PageParams, page_params(LEADERBOARD_PAGE_SIZE)]
 
 router = APIRouter(tags=["contests"])
 
@@ -88,5 +92,19 @@ def list_submissions(
 
 
 @router.get("/submissions/{submission_id}")
-def get_submission(submission_id: IdPath, db: DbSession, user: AuthUser) -> SubmissionDetail:
-    return submissions.get_submission(db, submission_id, user)
+def get_submission(
+    submission_id: IdPath, db: DbSession, user: AuthUser, settings: AppSettings
+) -> SubmissionDetail:
+    return submissions.get_submission(db, submission_id, user, settings.problems_dir)
+
+
+@router.get("/contests/{contest_id}/leaderboard")
+def get_leaderboard(
+    contest_id: IdPath, db: DbSession, user: AuthUser, params: LeaderboardPageParams
+) -> LeaderboardPage:
+    return leaderboard.get_leaderboard(db, contest_id, user, params)
+
+
+@router.get("/contests/{contest_id}/announcements")
+def list_announcements(contest_id: IdPath, db: DbSession, user: AuthUser) -> list[AnnouncementOut]:
+    return announcements.list_announcements(db, contest_id, user)

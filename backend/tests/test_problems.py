@@ -74,6 +74,8 @@ def test_list_without_submissions(api: TestClient, contest: Contest, headers: di
         "max_points": 100,
         "points_earned": 0,
         "is_complete": False,
+        "solved_count": 0,
+        "attempted_count": 0,
     }
     assert body["total"] == 3
     assert body["total_points_earned"] == 0
@@ -171,7 +173,9 @@ def test_detail_with_samples_from_files(
     assert body["memory_limit_mb"] == 128
     assert body["max_points"] == 120
     assert body["points_earned"] == 0
-    assert body["languages"] == ["cpp17", "python3"]
+    assert body["languages"] == ["cpp17", "python3", "c11", "java17"]
+    assert body["checker_type"] == "exact"
+    assert body["float_epsilon"] == 1e-6
     assert body["statement_md"] == "Statement"
 
 
