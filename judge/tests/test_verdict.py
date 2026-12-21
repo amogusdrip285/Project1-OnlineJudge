@@ -2,10 +2,15 @@ import unittest
 
 from judge.verdict import (
     MAX_COMPILE_OUTPUT_BYTES,
+    MAX_RUN_STDERR_BYTES,
+    MAX_RUN_STDOUT_BYTES,
     TestOutcome,
     aggregate_submission,
+    decide_run_verdict,
     decide_test_verdict,
+    make_run_outcome,
     truncate_compile_output,
+    truncate_text,
 )
 
 
@@ -163,6 +168,9 @@ class TestAggregateSubmission(unittest.TestCase):
         truncated = truncate_compile_output(text, max_bytes=5)
         self.assertEqual(truncated, "áá")
 
+    def test_truncate_text_strips_nul_bytes(self) -> None:
+        self.assertEqual(truncate_text("a\x00b\x00c", 10), "abc")
+
     def test_zero_testcases_or_system_error_returns_se(self) -> None:
         empty_res = aggregate_submission(max_points=100, outcomes=[])
         self.assertEqual(empty_res.status, "SE")
@@ -176,6 +184,67 @@ class TestAggregateSubmission(unittest.TestCase):
         self.assertEqual(err_res.status, "SE")
         self.assertEqual(err_res.score, 0)
         self.assertIsNone(err_res.time_ms)
+
+
+class TestCustomRunVerdict(unittest.TestCase):
+    def test_decide_run_verdict_priority(self) -> None:
+        self.assertEqual(
+            decide_run_verdict(timed_out=True, memory_exceeded=True, exit_code=1, signal_num=9),
+            "TLE",
+        )
+        self.assertEqual(
+            decide_run_verdict(timed_out=False, memory_exceeded=True, exit_code=1, signal_num=11),
+            "MLE",
+        )
+        self.assertEqual(
+            decide_run_verdict(
+                timed_out=False, memory_exceeded=False, exit_code=1, signal_num=None
+            ),
+            "RE",
+        )
+        self.assertEqual(
+            decide_run_verdict(timed_out=False, memory_exceeded=False, exit_code=0, signal_num=11),
+            "RE",
+        )
+        self.assertEqual(
+            decide_run_verdict(
+                timed_out=False, memory_exceeded=False, exit_code=0, signal_num=None
+            ),
+            "OK",
+        )
+
+    def test_make_run_outcome_caps_stdout_and_stderr(self) -> None:
+        out = make_run_outcome(
+            verdict="OK",
+            stdout="a" * (MAX_RUN_STDOUT_BYTES + 200),
+            stderr="e" * (MAX_RUN_STDERR_BYTES + 200),
+            time_ms=12,
+            memory_kb=2048,
+        )
+        self.assertEqual(out.status, "DONE")
+        self.assertEqual(out.verdict, "OK")
+        assert out.stdout is not None and out.stderr is not None
+        self.assertEqual(len(out.stdout.encode("utf-8")), MAX_RUN_STDOUT_BYTES)
+        self.assertEqual(len(out.stderr.encode("utf-8")), MAX_RUN_STDERR_BYTES)
+        self.assertIsNone(out.compile_output)
+
+    def test_make_run_outcome_ce_and_se(self) -> None:
+        ce = make_run_outcome(compile_failed=True, compile_output="err" * MAX_COMPILE_OUTPUT_BYTES)
+        self.assertEqual(ce.status, "CE")
+        self.assertIsNone(ce.verdict)
+        self.assertIsNone(ce.stdout)
+        self.assertIsNone(ce.stderr)
+        assert ce.compile_output is not None
+        self.assertEqual(len(ce.compile_output.encode("utf-8")), MAX_COMPILE_OUTPUT_BYTES)
+
+        se = make_run_outcome(system_error=True)
+        self.assertEqual(se.status, "SE")
+        self.assertIsNone(se.verdict)
+        self.assertIsNone(se.compile_output)
+
+    def test_make_run_outcome_rejects_bad_verdict(self) -> None:
+        with self.assertRaises(ValueError):
+            make_run_outcome(verdict="AC")
 
 
 if __name__ == "__main__":
