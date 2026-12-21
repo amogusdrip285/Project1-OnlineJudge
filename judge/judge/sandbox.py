@@ -4,7 +4,7 @@ Isolation layers (the container itself has no internet, see docker-compose `inte
   * child runs in its own session/process group, killed as a group on timeout
   * environment is cleared (the child never sees DATABASE_URL etc.)
   * when the judge runs as root, the child drops to an unprivileged uid
-  * rlimits: CPU, address space, file size, process count, no core dumps
+  * rlimits: CPU, address space (unless managed by JVM), file size, process count, no core dumps
 """
 
 import contextlib
@@ -22,9 +22,9 @@ MIB = 1024 * 1024
 AS_SLACK_MB = 64  # address space needed by the runtime itself, on top of the problem limit
 MAX_PROCESSES = 64
 WALL_GRACE_SECONDS = 0.5  # wall-clock allowance beyond the CPU limit (catches sleeping programs)
-STDERR_KEEP_BYTES = 4096
+STDERR_KEEP_BYTES = 8 * 1024
 COMPILE_LOG_KEEP_BYTES = 64 * 1024
-MEMORY_MARKERS = ("bad_alloc", "MemoryError", "Cannot allocate memory")
+MEMORY_MARKERS = ("bad_alloc", "MemoryError", "Cannot allocate memory", "OutOfMemoryError")
 
 BASE_ENV = {
     "PATH": "/usr/local/bin:/usr/bin:/bin",
@@ -43,6 +43,7 @@ class RunResult:
     output_truncated: bool
     time_ms: int
     memory_kb: int
+    stderr: str = ""
 
 
 def _is_root() -> bool:
@@ -111,7 +112,8 @@ def compile_source(command: tuple[str, ...], workdir: Path, timeout_s: int) -> t
         finally:
             _kill_group(proc.pid)
             proc.wait()
-    text = log_path.read_bytes()[:COMPILE_LOG_KEEP_BYTES].decode("utf-8", errors="replace")
+    with log_path.open("rb") as f:
+        text = f.read(COMPILE_LOG_KEEP_BYTES).decode("utf-8", errors="replace")
     if timed_out:
         return False, f"Compilation timed out after {timeout_s}s\n{text}"
     return proc.returncode == 0, text
@@ -125,13 +127,15 @@ def run_program(
     time_limit_ms: int,
     memory_limit_mb: int,
     max_output_bytes: int,
+    use_rlimit_as: bool = True,
+    max_stderr_bytes: int = STDERR_KEEP_BYTES,
 ) -> RunResult:
-    """Run one testcase. Time is CPU time (user+sys); memory is peak RSS."""
+    """Run one testcase or custom input. Time is CPU time (user+sys); memory is peak RSS."""
     out_path = workdir / "stdout.txt"
     err_path = workdir / "stderr.txt"
     setup = _child_setup(
         cpu_s=math.ceil(time_limit_ms / 1000) + 1,
-        as_bytes=(memory_limit_mb + AS_SLACK_MB) * MIB,
+        as_bytes=(memory_limit_mb + AS_SLACK_MB) * MIB if use_rlimit_as else None,
         fsize_bytes=max_output_bytes + 1,
         nproc=MAX_PROCESSES,
     )
@@ -174,7 +178,7 @@ def run_program(
     with out_path.open("rb") as f:
         stdout = f.read(max_output_bytes).decode("utf-8", errors="replace")
     with err_path.open("rb") as f:
-        stderr = f.read(STDERR_KEEP_BYTES).decode("utf-8", errors="replace")
+        stderr = f.read(max_stderr_bytes).decode("utf-8", errors="replace")
 
     timed_out = killed or cpu_ms > time_limit_ms or signal_num == signal.SIGXCPU
     failed = signal_num is not None or exit_code != 0
@@ -191,4 +195,5 @@ def run_program(
         output_truncated=truncated,
         time_ms=max(cpu_ms, time_limit_ms) if timed_out else cpu_ms,
         memory_kb=max(usage.ru_maxrss, limit_kb) if memory_exceeded else usage.ru_maxrss,
+        stderr=stderr,
     )

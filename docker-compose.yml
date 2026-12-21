@@ -36,6 +36,8 @@ services:
     depends_on:
       backend: { condition: service_healthy } # backend runs the migrations
     networks: [internal] # only reaches db, never the internet
+    read_only: true
+    tmpfs: ["/tmp:rw,exec,nosuid,nodev,size=256m"]
     mem_limit: 1g
     pids_limit: 256
 

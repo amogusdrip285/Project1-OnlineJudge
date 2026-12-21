@@ -2,8 +2,32 @@ cpp17:
   source_file: main.cpp
   compile: ["g++", "-O2", "-std=c++17", "-pipe", "-o", "main", "main.cpp"]
   run: ["./main"]
+  time_multiplier: 1.0
 python3:
   source_file: main.py
   # Syntax check only (no bytecode is used at run time): a syntax error is CE, not RE.
   compile: ["python3", "-m", "py_compile", "main.py"]
   run: ["python3", "main.py"]
+  time_multiplier: 1.0
+c11:
+  source_file: main.c
+  compile: ["gcc", "-O2", "-std=c11", "-pipe", "-o", "main", "main.c", "-lm"]
+  run: ["./main"]
+  time_multiplier: 1.0
+java17:
+  source_file: Main.java # students must name the public class Main
+  compile: ["javac", "-encoding", "UTF-8", "Main.java"]
+  # -XX:-UsePerfData skips /tmp/hsperfdata_*; -XX:ActiveProcessorCount=2 bounds GC/JIT threads.
+  run:
+    [
+      "java",
+      "-XX:-UsePerfData",
+      "-XX:ActiveProcessorCount=2",
+      "-Xmx{memory_limit_mb}m",
+      "-Xss64m",
+      "-cp",
+      ".",
+      "Main",
+    ]
+  time_multiplier: 2.0 # JVM startup is slow (FEATURES §4 F4)
+  memory_by_jvm: true # don't use RLIMIT_AS (breaks the JVM); -Xmx sets the limit
