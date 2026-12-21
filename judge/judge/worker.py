@@ -1,4 +1,4 @@
-"""Main judge loop: claim PENDING submission -> judge -> write result (MASTER_PLAN §7)."""
+"""Main judge loop: claim PENDING test_runs -> submissions -> write result (FEATURES §3)."""
 
 import logging
 import signal
@@ -9,9 +9,9 @@ import psycopg
 
 from judge import db
 from judge.config import JudgeSettings, load_settings
-from judge.engine import CaseFiles, judge_source
+from judge.engine import CaseFiles, judge_source, run_custom_input
 from judge.languages import LanguageConfig, load_languages
-from judge.verdict import SubmissionVerdict, aggregate_submission
+from judge.verdict import SubmissionVerdict, TestRunOutcome, aggregate_submission, make_run_outcome
 
 log = logging.getLogger("judge.worker")
 STALE_CHECK_EVERY_SECONDS = 60
@@ -32,7 +32,7 @@ def process_job(
     languages: dict[str, LanguageConfig],
     job: db.Job,
 ) -> SubmissionVerdict | None:
-    """Judge one claimed job. Any unexpected error becomes verdict SE (§7.2 rule 2).
+    """Judge one claimed submission. Any unexpected error becomes verdict SE (§7.2 rule 2).
 
     Returns the saved verdict, or None if the job was taken away (stale recovery).
     """
@@ -88,6 +88,73 @@ def process_job(
     return verdict
 
 
+def process_test_run(
+    conn: psycopg.Connection,
+    settings: JudgeSettings,
+    languages: dict[str, LanguageConfig],
+    run_job: db.TestRunJob,
+) -> TestRunOutcome | None:
+    """Execute one claimed F2 custom-input run. Any unexpected error becomes status SE.
+
+    Returns the saved outcome, or None if the run was taken away (stale recovery).
+    """
+    start = time.monotonic()
+    try:
+        language = languages.get(run_job.language)
+        if language is None:
+            raise LookupError(f"unsupported language {run_job.language!r}")
+        time_limit_ms, memory_limit_mb = db.load_problem_limits(conn, run_job.problem_id)
+        outcome = run_custom_input(
+            settings=settings,
+            language=language,
+            source_code=run_job.source_code,
+            input_text=run_job.input,
+            time_limit_ms=time_limit_ms,
+            memory_limit_mb=memory_limit_mb,
+        )
+    except psycopg.OperationalError:
+        raise  # DB problem: leave the run JUDGING; stale recovery will retry it
+    except Exception:
+        log.exception("test_run %s: judge error", run_job.id)
+        outcome = make_run_outcome(system_error=True)
+
+    try:
+        db.save_test_run(conn, run_job.id, outcome)
+    except db.JobLostError:
+        log.warning("test_run %s: no longer JUDGING, result discarded", run_job.id)
+        return None
+    total_ms = int((time.monotonic() - start) * 1000)
+    log.info(
+        "test_run id=%s lang=%s status=%s verdict=%s total_ms=%s",
+        run_job.id,
+        run_job.language,
+        outcome.status,
+        outcome.verdict,
+        total_ms,
+    )
+    return outcome
+
+
+def step_once(
+    conn: psycopg.Connection,
+    settings: JudgeSettings,
+    languages: dict[str, LanguageConfig],
+) -> bool:
+    """Claim and run at most one job in priority order: test_runs -> submissions (FEATURES §3).
+
+    Returns True when a job was processed, False when all queues were empty.
+    """
+    run_job = db.claim_test_run(conn)
+    if run_job is not None:
+        process_test_run(conn, settings, languages, run_job)
+        return True
+    job = db.claim_job(conn)
+    if job is not None:
+        process_job(conn, settings, languages, job)
+        return True
+    return False
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings = load_settings()
@@ -113,15 +180,15 @@ def main() -> None:
                     break
                 last_recover = 0.0  # recover right after (re)connecting
             if time.monotonic() - last_recover >= STALE_CHECK_EVERY_SECONDS:
-                n = db.recover_stale(conn, settings.stale_after_seconds)
-                if n:
-                    log.warning("reset %d stale JUDGING submission(s) to PENDING", n)
+                n_runs = db.recover_stale_test_runs(conn, settings.stale_after_seconds)
+                if n_runs:
+                    log.warning("reset %d stale JUDGING test_run(s) to PENDING", n_runs)
+                n_subs = db.recover_stale(conn, settings.stale_after_seconds)
+                if n_subs:
+                    log.warning("reset %d stale JUDGING submission(s) to PENDING", n_subs)
                 last_recover = time.monotonic()
-            job = db.claim_job(conn)
-            if job is None:
+            if not step_once(conn, settings, languages):
                 time.sleep(settings.poll_interval_ms / 1000)
-                continue
-            process_job(conn, settings, languages, job)
         except psycopg.OperationalError:
             log.exception("database connection lost, reconnecting")
             if conn is not None:

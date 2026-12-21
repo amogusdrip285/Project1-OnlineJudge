@@ -60,7 +60,7 @@ python scripts/smoke_test.py   # login -> submit A+B -> AC -> points updated
 | Folder | Owner | What |
 |---|---|---|
 | `backend/` | A | FastAPI REST API, DB models, Alembic migrations |
-| `judge/` | B | Judge worker (compile, sandboxed run, verdicts, scoring) |
+| `judge/` | B | Judge worker (`cpp17`, `python3`, `c11`, `java17`; submissions & custom input runs) |
 | `frontend/` | C | React app — *placeholder for now* |
 | `data/seed/problems/` | all | Sample problems + testcases committed to git |
 | `docs/` | all | Plans and specs — start with [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) |
