@@ -1,4 +1,4 @@
-"""All SQL the judge runs. It only touches submissions and submission_results (§4.3)."""
+"""All SQL the judge runs: submissions, submission_results, and test_runs (§4.3, FEATURES §3)."""
 
 import logging
 import time
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import psycopg
 
-from judge.verdict import SubmissionVerdict, TestOutcome
+from judge.verdict import SubmissionVerdict, TestOutcome, TestRunOutcome
 
 log = logging.getLogger("judge.db")
 
@@ -32,6 +32,27 @@ WHERE status = 'JUDGING'
   AND judging_started_at < now() - make_interval(secs => %s)
 """
 
+# F2 custom-input test runs: same SKIP LOCKED + stale-recovery pattern (FEATURES §3).
+CLAIM_RUN_SQL = """
+UPDATE test_runs
+SET status = 'JUDGING', judging_started_at = now()
+WHERE id = (
+  SELECT id FROM test_runs
+  WHERE status = 'PENDING'
+  ORDER BY id
+  FOR UPDATE SKIP LOCKED
+  LIMIT 1
+)
+RETURNING id, problem_id, language, source_code, input
+"""
+
+STALE_RUN_SQL = """
+UPDATE test_runs
+SET status = 'PENDING', judging_started_at = NULL
+WHERE status = 'JUDGING'
+  AND judging_started_at < now() - make_interval(secs => %s)
+"""
+
 
 @dataclass(frozen=True)
 class Job:
@@ -40,6 +61,17 @@ class Job:
     language: str
     source_code: str
     max_points: int
+
+
+@dataclass(frozen=True)
+class TestRunJob:
+    __test__ = False  # name starts with "Test" but this is not a pytest class
+
+    id: int
+    problem_id: int
+    language: str
+    source_code: str
+    input: str
 
 
 @dataclass(frozen=True)
@@ -65,6 +97,7 @@ def connect_when_ready(
         try:
             conn = psycopg.connect(url, autocommit=True)
             conn.execute("SELECT 1 FROM submissions LIMIT 0")
+            conn.execute("SELECT 1 FROM test_runs LIMIT 0")
             return conn
         except psycopg.Error as exc:
             log.info("database not ready (%s), retrying", type(exc).__name__)
@@ -79,27 +112,42 @@ def recover_stale(conn: psycopg.Connection, stale_after_seconds: int) -> int:
     return cur.rowcount
 
 
+def recover_stale_test_runs(conn: psycopg.Connection, stale_after_seconds: int) -> int:
+    cur = conn.execute(STALE_RUN_SQL, (stale_after_seconds,))
+    return cur.rowcount
+
+
 def claim_job(conn: psycopg.Connection) -> Job | None:
     row = conn.execute(CLAIM_SQL).fetchone()
     return Job(*row) if row else None
 
 
-def load_problem(conn: psycopg.Connection, problem_id: int) -> ProblemInfo:
+def claim_test_run(conn: psycopg.Connection) -> TestRunJob | None:
+    row = conn.execute(CLAIM_RUN_SQL).fetchone()
+    return TestRunJob(*row) if row else None
+
+
+def load_problem_limits(conn: psycopg.Connection, problem_id: int) -> tuple[int, int]:
     row = conn.execute(
         "SELECT time_limit_ms, memory_limit_mb FROM problems WHERE id = %s", (problem_id,)
     ).fetchone()
     if row is None:
         raise LookupError(f"problem {problem_id} not found")
+    return row[0], row[1]
+
+
+def load_problem(conn: psycopg.Connection, problem_id: int) -> ProblemInfo:
+    time_limit_ms, memory_limit_mb = load_problem_limits(conn, problem_id)
     cases = conn.execute(
         "SELECT id, input_path, output_path FROM testcases"
         " WHERE problem_id = %s ORDER BY order_index",
         (problem_id,),
     ).fetchall()
-    return ProblemInfo(row[0], row[1], [CaseRow(*c) for c in cases])
+    return ProblemInfo(time_limit_ms, memory_limit_mb, [CaseRow(*c) for c in cases])
 
 
 class JobLostError(Exception):
-    """The submission is no longer JUDGING (stale recovery gave it to another worker)."""
+    """The job is no longer JUDGING (stale recovery gave it to another worker)."""
 
 
 def save_verdict(
@@ -143,3 +191,28 @@ def save_verdict(
         )
         if cur.rowcount == 0:
             raise JobLostError(f"submission {submission_id} is no longer JUDGING")
+
+
+def save_test_run(
+    conn: psycopg.Connection,
+    run_id: int,
+    outcome: TestRunOutcome,
+) -> None:
+    """Persist the final result of an F2 custom-input run while it is still JUDGING."""
+    cur = conn.execute(
+        "UPDATE test_runs SET status = %s, verdict = %s, stdout = %s, stderr = %s,"
+        " compile_output = %s, time_ms = %s, memory_kb = %s, finished_at = now()"
+        " WHERE id = %s AND status = 'JUDGING'",
+        (
+            outcome.status,
+            outcome.verdict,
+            outcome.stdout,
+            outcome.stderr,
+            outcome.compile_output,
+            outcome.time_ms,
+            outcome.memory_kb,
+            run_id,
+        ),
+    )
+    if cur.rowcount == 0:
+        raise JobLostError(f"test_run {run_id} is no longer JUDGING")
