@@ -1,5 +1,6 @@
-"""Judge worker configuration read from environment variables (MASTER_PLAN §3.2)."""
+"""Judge worker configuration read from environment variables (MASTER_PLAN §3.2, FEATURES §3)."""
 
+import math
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -16,6 +17,7 @@ class JudgeSettings:
     compile_timeout_seconds: int = 10
     max_output_bytes: int = 16_777_216
     compile_output_max_bytes: int = 10_240
+    plagiarism_min_similarity: float = 0.5
 
 
 def _parse_positive_int(env: Mapping[str, str], key: str, default: int) -> int:
@@ -25,6 +27,16 @@ def _parse_positive_int(env: Mapping[str, str], key: str, default: int) -> int:
     value = int(raw)
     if value <= 0:
         raise ValueError(f"{key} must be a positive integer, got {value}")
+    return value
+
+
+def _parse_unit_float(env: Mapping[str, str], key: str, default: float) -> float:
+    raw = env.get(key)
+    if raw is None or not raw.strip():
+        return default
+    value = float(raw)
+    if not math.isfinite(value) or not (0.0 <= value <= 1.0):
+        raise ValueError(f"{key} must be between 0 and 1, got {value}")
     return value
 
 
@@ -45,5 +57,8 @@ def load_settings(environ: Mapping[str, str] | None = None) -> JudgeSettings:
         ),
         max_output_bytes=_parse_positive_int(
             env, "JUDGE_MAX_OUTPUT_BYTES", JudgeSettings.max_output_bytes
+        ),
+        plagiarism_min_similarity=_parse_unit_float(
+            env, "PLAGIARISM_MIN_SIMILARITY", JudgeSettings.plagiarism_min_similarity
         ),
     )

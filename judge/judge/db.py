@@ -1,4 +1,4 @@
-"""All SQL the judge runs: submissions, submission_results, and test_runs (§4.3, FEATURES §3)."""
+"""All SQL the judge runs: submissions, test_runs, and plagiarism_jobs (§4.3, FEATURES §3)."""
 
 import logging
 import time
@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 import psycopg
 
+from judge.plagiarism import PlagiarismPairResult, SubmissionSnippet
 from judge.verdict import SubmissionVerdict, TestOutcome, TestRunOutcome
 
 log = logging.getLogger("judge.db")
@@ -53,6 +54,37 @@ WHERE status = 'JUDGING'
   AND judging_started_at < now() - make_interval(secs => %s)
 """
 
+# F11 plagiarism jobs: status uses RUNNING + started_at (FEATURES §3).
+CLAIM_PLAGIARISM_SQL = """
+UPDATE plagiarism_jobs
+SET status = 'RUNNING', started_at = now()
+WHERE id = (
+  SELECT id FROM plagiarism_jobs
+  WHERE status = 'PENDING'
+  ORDER BY id
+  FOR UPDATE SKIP LOCKED
+  LIMIT 1
+)
+RETURNING id, contest_id, problem_id
+"""
+
+STALE_PLAGIARISM_SQL = """
+UPDATE plagiarism_jobs
+SET status = 'PENDING', started_at = NULL
+WHERE status = 'RUNNING'
+  AND started_at < now() - make_interval(secs => %s)
+"""
+
+BEST_SUBMISSIONS_SQL = """
+SELECT DISTINCT ON (s.user_id) s.id, s.user_id, s.language, s.source_code
+FROM submissions s
+JOIN users u ON u.id = s.user_id
+WHERE s.contest_id = %s
+  AND s.problem_id = %s
+  AND u.role = 'student'
+ORDER BY s.user_id, s.score DESC, s.id DESC
+"""
+
 
 @dataclass(frozen=True)
 class Job:
@@ -75,10 +107,18 @@ class TestRunJob:
 
 
 @dataclass(frozen=True)
+class PlagiarismJobRow:
+    id: int
+    contest_id: int
+    problem_id: int
+
+
+@dataclass(frozen=True)
 class CaseRow:
     testcase_id: int
     input_path: str
     output_path: str
+    is_sample: bool = False
 
 
 @dataclass(frozen=True)
@@ -86,6 +126,8 @@ class ProblemInfo:
     time_limit_ms: int
     memory_limit_mb: int
     cases: list[CaseRow]
+    checker_type: str = "exact"
+    float_epsilon: float = 1e-6
 
 
 def connect_when_ready(
@@ -98,6 +140,7 @@ def connect_when_ready(
             conn = psycopg.connect(url, autocommit=True)
             conn.execute("SELECT 1 FROM submissions LIMIT 0")
             conn.execute("SELECT 1 FROM test_runs LIMIT 0")
+            conn.execute("SELECT 1 FROM plagiarism_jobs LIMIT 0")
             return conn
         except psycopg.Error as exc:
             log.info("database not ready (%s), retrying", type(exc).__name__)
@@ -117,6 +160,11 @@ def recover_stale_test_runs(conn: psycopg.Connection, stale_after_seconds: int) 
     return cur.rowcount
 
 
+def recover_stale_plagiarism_jobs(conn: psycopg.Connection, stale_after_seconds: int) -> int:
+    cur = conn.execute(STALE_PLAGIARISM_SQL, (stale_after_seconds,))
+    return cur.rowcount
+
+
 def claim_job(conn: psycopg.Connection) -> Job | None:
     row = conn.execute(CLAIM_SQL).fetchone()
     return Job(*row) if row else None
@@ -125,6 +173,11 @@ def claim_job(conn: psycopg.Connection) -> Job | None:
 def claim_test_run(conn: psycopg.Connection) -> TestRunJob | None:
     row = conn.execute(CLAIM_RUN_SQL).fetchone()
     return TestRunJob(*row) if row else None
+
+
+def claim_plagiarism_job(conn: psycopg.Connection) -> PlagiarismJobRow | None:
+    row = conn.execute(CLAIM_PLAGIARISM_SQL).fetchone()
+    return PlagiarismJobRow(*row) if row else None
 
 
 def load_problem_limits(conn: psycopg.Connection, problem_id: int) -> tuple[int, int]:
@@ -137,17 +190,31 @@ def load_problem_limits(conn: psycopg.Connection, problem_id: int) -> tuple[int,
 
 
 def load_problem(conn: psycopg.Connection, problem_id: int) -> ProblemInfo:
-    time_limit_ms, memory_limit_mb = load_problem_limits(conn, problem_id)
+    row = conn.execute(
+        "SELECT time_limit_ms, memory_limit_mb, checker_type, float_epsilon"
+        " FROM problems WHERE id = %s",
+        (problem_id,),
+    ).fetchone()
+    if row is None:
+        raise LookupError(f"problem {problem_id} not found")
     cases = conn.execute(
-        "SELECT id, input_path, output_path FROM testcases"
+        "SELECT id, input_path, output_path, is_sample FROM testcases"
         " WHERE problem_id = %s ORDER BY order_index",
         (problem_id,),
     ).fetchall()
-    return ProblemInfo(time_limit_ms, memory_limit_mb, [CaseRow(*c) for c in cases])
+    return ProblemInfo(row[0], row[1], [CaseRow(*c) for c in cases], row[2], float(row[3]))
+
+
+def load_best_submissions(
+    conn: psycopg.Connection, contest_id: int, problem_id: int
+) -> list[SubmissionSnippet]:
+    """F11: for each student, take their best-scoring submission (newest on a tie)."""
+    rows = conn.execute(BEST_SUBMISSIONS_SQL, (contest_id, problem_id)).fetchall()
+    return [SubmissionSnippet(*row) for row in rows]
 
 
 class JobLostError(Exception):
-    """The job is no longer JUDGING (stale recovery gave it to another worker)."""
+    """The job is no longer in progress (stale recovery gave it to another worker)."""
 
 
 def save_verdict(
@@ -156,21 +223,24 @@ def save_verdict(
     verdict: SubmissionVerdict,
     outcomes: Sequence[TestOutcome],
 ) -> None:
-    """Write per-test rows and the final submission update in ONE transaction (§7.1).
-
-    The update only applies while the row is still JUDGING. If 0 rows match, the whole
-    transaction is rolled back and JobLostError is raised (WEEK2_PLAN §3.3).
-    """
+    """Write per-test rows (with F10 sample output_preview) and submission update atomically."""
     with conn.transaction():
         conn.execute("DELETE FROM submission_results WHERE submission_id = %s", (submission_id,))
         if outcomes:
             with conn.cursor() as cur:
                 cur.executemany(
                     "INSERT INTO submission_results"
-                    " (submission_id, testcase_id, verdict, time_ms, memory_kb)"
-                    " VALUES (%s, %s, %s, %s, %s)",
+                    " (submission_id, testcase_id, verdict, time_ms, memory_kb, output_preview)"
+                    " VALUES (%s, %s, %s, %s, %s, %s)",
                     [
-                        (submission_id, o.testcase_id, o.verdict, o.time_ms, o.memory_kb)
+                        (
+                            submission_id,
+                            o.testcase_id,
+                            o.verdict,
+                            o.time_ms,
+                            o.memory_kb,
+                            o.output_preview,
+                        )
                         for o in outcomes
                     ],
                 )
@@ -216,3 +286,38 @@ def save_test_run(
     )
     if cur.rowcount == 0:
         raise JobLostError(f"test_run {run_id} is no longer JUDGING")
+
+
+def save_plagiarism_result(
+    conn: psycopg.Connection,
+    job_id: int,
+    pairs: Sequence[PlagiarismPairResult],
+) -> None:
+    """Write plagiarism pairs and mark the job DONE in ONE transaction while still RUNNING."""
+    with conn.transaction():
+        conn.execute("DELETE FROM plagiarism_pairs WHERE job_id = %s", (job_id,))
+        if pairs:
+            with conn.cursor() as cur:
+                cur.executemany(
+                    "INSERT INTO plagiarism_pairs (job_id, submission_a, submission_b, similarity)"
+                    " VALUES (%s, %s, %s, %s)",
+                    [(job_id, p.submission_a, p.submission_b, p.similarity) for p in pairs],
+                )
+        cur = conn.execute(
+            "UPDATE plagiarism_jobs SET status = 'DONE', error = NULL, finished_at = now()"
+            " WHERE id = %s AND status = 'RUNNING'",
+            (job_id,),
+        )
+        if cur.rowcount == 0:
+            raise JobLostError(f"plagiarism_job {job_id} is no longer RUNNING")
+
+
+def save_plagiarism_error(conn: psycopg.Connection, job_id: int, error_message: str) -> None:
+    """Mark a plagiarism job FAILED while still RUNNING."""
+    cur = conn.execute(
+        "UPDATE plagiarism_jobs SET status = 'FAILED', error = %s, finished_at = now()"
+        " WHERE id = %s AND status = 'RUNNING'",
+        (error_message, job_id),
+    )
+    if cur.rowcount == 0:
+        raise JobLostError(f"plagiarism_job {job_id} is no longer RUNNING")
