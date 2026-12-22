@@ -60,7 +60,7 @@ python scripts/smoke_test.py   # login -> submit A+B -> AC -> points updated
 | Folder | Owner | What |
 |---|---|---|
 | `backend/` | A | FastAPI REST API, DB models, Alembic migrations |
-| `judge/` | B | Judge worker (`cpp17`, `python3`, `c11`, `java17`; submissions & custom input runs) |
+| `judge/` | B | Judge worker (`cpp17`, `python3`, `c11`, `java17`; submissions, custom runs, checkers, plagiarism) |
 | `frontend/` | C | React app — *placeholder for now* |
 | `data/seed/problems/` | all | Sample problems + testcases committed to git |
 | `docs/` | all | Plans and specs — start with [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) |
@@ -109,6 +109,12 @@ DB tests (requires a disposable Postgres DB with backend migrations applied):
 ```bash
 cd backend && DATABASE_URL=postgresql://oj:change-me@127.0.0.1:5432/oj_judge_test uv run alembic upgrade head
 cd ../judge && TEST_DATABASE_URL=postgresql://oj:change-me@127.0.0.1:5432/oj_judge_test uv run pytest tests/test_db.py
+```
+
+Scale to multiple judge workers (F16; safe via `FOR UPDATE SKIP LOCKED`):
+
+```bash
+docker compose up -d --scale judge=3
 ```
 
 ## Workflow
