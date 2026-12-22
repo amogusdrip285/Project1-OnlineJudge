@@ -3,16 +3,18 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from judge.compare import outputs_match
+from judge.compare import outputs_match, outputs_match_float
 
 TEST_VERDICTS = ("AC", "WA", "TLE", "MLE", "RE")
 FINAL_STATUSES = ("AC", "WA", "TLE", "MLE", "RE", "CE", "PARTIAL", "SE")
 RUN_STATUSES = ("DONE", "CE", "SE")
 RUN_VERDICTS = ("OK", "TLE", "MLE", "RE")
+CHECKER_TYPES = ("exact", "float", "custom")
 
 MAX_COMPILE_OUTPUT_BYTES = 10 * 1024
 MAX_RUN_STDOUT_BYTES = 64 * 1024
 MAX_RUN_STDERR_BYTES = 8 * 1024
+MAX_SAMPLE_PREVIEW_BYTES = 4 * 1024
 
 
 @dataclass(frozen=True)
@@ -25,6 +27,7 @@ class TestOutcome:
     verdict: str
     time_ms: int
     memory_kb: int
+    output_preview: str | None = None  # F10: sample tests only, cut to 4 KB
 
 
 @dataclass(frozen=True)
@@ -82,6 +85,8 @@ def decide_test_verdict(
     actual_output: str,
     expected_output: str,
     output_truncated: bool = False,
+    checker_type: str = "exact",
+    float_epsilon: float = 1e-6,
 ) -> str:
     """Determine single-test verdict in priority order: TLE -> MLE -> RE -> AC/WA."""
     if timed_out:
@@ -92,7 +97,11 @@ def decide_test_verdict(
         return "RE"
     if output_truncated:
         return "WA"
-    return "AC" if outputs_match(actual_output, expected_output) else "WA"
+    if checker_type == "float":
+        return "AC" if outputs_match_float(actual_output, expected_output, float_epsilon) else "WA"
+    if checker_type == "exact":
+        return "AC" if outputs_match(actual_output, expected_output) else "WA"
+    raise ValueError(f"Unsupported built-in checker_type: {checker_type!r}")
 
 
 def decide_run_verdict(

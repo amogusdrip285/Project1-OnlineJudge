@@ -4,7 +4,9 @@ Run as root (the judge image) to also exercise the uid drop in judge/sandbox.py:
     docker build --target test -t oj-judge-test judge && docker run --rm oj-judge-test
 """
 
+import os
 import shutil
+import tempfile
 import time
 from pathlib import Path
 
@@ -12,10 +14,15 @@ import pytest
 
 pytest.importorskip("resource")
 
+from judge.checker import ensure_checker_binary  # noqa: E402
 from judge.config import JudgeSettings  # noqa: E402
 from judge.engine import CaseFiles, judge_source, run_custom_input  # noqa: E402
 from judge.languages import load_languages  # noqa: E402
-from judge.verdict import MAX_RUN_STDERR_BYTES, MAX_RUN_STDOUT_BYTES  # noqa: E402
+from judge.verdict import (  # noqa: E402
+    MAX_RUN_STDERR_BYTES,
+    MAX_RUN_STDOUT_BYTES,
+    MAX_SAMPLE_PREVIEW_BYTES,
+)
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 LANGS = load_languages()
@@ -44,7 +51,7 @@ def cases(tmp_path):
     for i, (inp, out) in enumerate(TESTS, start=1):
         (tmp_path / f"{i}.in").write_text(inp)
         (tmp_path / f"{i}.out").write_text(out)
-        result.append(CaseFiles(i, tmp_path / f"{i}.in", tmp_path / f"{i}.out"))
+        result.append(CaseFiles(i, tmp_path / f"{i}.in", tmp_path / f"{i}.out", is_sample=(i == 1)))
     return result
 
 
@@ -140,6 +147,230 @@ def test_output_limit_gives_wa(cases):
     )
     assert verdict.status == "WA"
     assert all(o.verdict == "WA" for o in outcomes)
+
+
+# --- F10: Sample output preview ---
+
+
+def test_sample_output_preview_saved_only_for_samples_and_capped_at_4kb(cases):
+    _require_lang("python3")
+    verdict, outcomes = judge_source(
+        settings=SETTINGS,
+        language=LANGS["python3"],
+        source_code="import sys\nsys.stdout.write('Z' * 10000)\n",
+        cases=cases,
+        time_limit_ms=1000,
+        memory_limit_mb=256,
+        max_points=100,
+    )
+    assert verdict.status == "WA"
+    # Test 1 is sample -> preview capped at 4 KB; tests 2..4 are hidden -> None.
+    assert outcomes[0].output_preview is not None
+    assert len(outcomes[0].output_preview.encode("utf-8")) == MAX_SAMPLE_PREVIEW_BYTES
+    assert all(o.output_preview is None for o in outcomes[1:])
+
+
+# --- F9: Float tolerance + custom checker (incl. testlib.h) ---
+
+
+def test_float_checker_end_to_end(tmp_path):
+    """FEATURES §5: float problem accepts 0.3333334 for 0.333333 with eps=1e-6."""
+    _require_lang("python3")
+    (tmp_path / "1.in").write_text("1 3\n")
+    (tmp_path / "1.out").write_text("0.333333\n")
+    case = [CaseFiles(1, tmp_path / "1.in", tmp_path / "1.out", is_sample=True)]
+
+    ac, _ = judge_source(
+        settings=SETTINGS,
+        language=LANGS["python3"],
+        source_code="print('0.3333334')\n",
+        cases=case,
+        time_limit_ms=1000,
+        memory_limit_mb=256,
+        max_points=100,
+        checker_type="float",
+        float_epsilon=1e-6,
+    )
+    wa, _ = judge_source(
+        settings=SETTINGS,
+        language=LANGS["python3"],
+        source_code="print('0.33334')\n",
+        cases=case,
+        time_limit_ms=1000,
+        memory_limit_mb=256,
+        max_points=100,
+        checker_type="float",
+        float_epsilon=1e-6,
+    )
+    assert (ac.status, ac.score) == ("AC", 100)
+    assert (wa.status, wa.score) == ("WA", 0)
+
+
+@pytest.fixture
+def checker_cache():
+    """Cache dir directly under /tmp so SANDBOX_UID can traverse it when pytest runs as root."""
+    with tempfile.TemporaryDirectory(prefix="judge-test-checkers-") as tmp:
+        path = Path(tmp)
+        os.chmod(path, 0o755)
+        yield path
+
+
+def test_custom_checker_exit_codes_and_cache(tmp_path, checker_cache):
+    """F9: 0=AC, 1=WA, 2=WA (PE), other=SE; binary cached by (problem_id, mtime)."""
+    _require_lang("cpp17")
+    _require_lang("python3")
+    (tmp_path / "1.in").write_text("10\n")
+    (tmp_path / "1.out").write_text("10\n")
+    case = [CaseFiles(1, tmp_path / "1.in", tmp_path / "1.out")]
+
+    checker_src = tmp_path / "checker.cpp"
+    # Accepts any two integers whose sum equals the input N; exits 2 on bad format, 3 on sentinel.
+    checker_src.write_text(
+        """
+#include <fstream>
+int main(int argc, char** argv) {
+    std::ifstream inf(argv[1]), ouf(argv[2]);
+    long long n, a, b;
+    inf >> n;
+    if (!(ouf >> a >> b)) return 2;
+    if (a == -999) return 3;
+    return (a + b == n) ? 0 : 1;
+}
+""",
+        encoding="utf-8",
+    )
+
+    bin1 = ensure_checker_binary(42, checker_src, cache_dir=checker_cache)
+    bin2 = ensure_checker_binary(42, checker_src, cache_dir=checker_cache)
+    assert bin1 == bin2  # cache hit
+
+    def check(py_code: str):
+        return judge_source(
+            settings=SETTINGS,
+            language=LANGS["python3"],
+            source_code=py_code,
+            cases=case,
+            time_limit_ms=1000,
+            memory_limit_mb=256,
+            max_points=100,
+            checker_type="custom",
+            problem_id=42,
+            checker_path=checker_src,
+            checker_cache_dir=checker_cache,
+        )[0]
+
+    assert check("print(3, 7)").status == "AC"  # exit 0
+    assert check("print(6, 4)").status == "AC"  # another valid answer -> exit 0
+    assert check("print(1, 2)").status == "WA"  # exit 1
+    assert check("print('oops')").status == "WA"  # exit 2 (PE -> WA)
+    assert check("print(-999, 0)").status == "SE"  # exit 3 -> SE
+
+    # Modifying checker.cpp (new mtime) must recompile and replace old cached binary.
+    new_mtime = checker_src.stat().st_mtime + 5
+    os.utime(checker_src, (new_mtime, new_mtime))
+    bin3 = ensure_checker_binary(42, checker_src, cache_dir=checker_cache)
+    assert bin3 != bin1
+    assert not bin1.exists()
+
+
+def test_custom_checker_missing_or_broken_is_se(tmp_path, checker_cache):
+    _require_lang("cpp17")
+    _require_lang("python3")
+    (tmp_path / "1.in").write_text("1\n")
+    (tmp_path / "1.out").write_text("1\n")
+    case = [CaseFiles(1, tmp_path / "1.in", tmp_path / "1.out")]
+
+    missing = judge_source(
+        settings=SETTINGS,
+        language=LANGS["python3"],
+        source_code="print(1)\n",
+        cases=case,
+        time_limit_ms=1000,
+        memory_limit_mb=256,
+        max_points=100,
+        checker_type="custom",
+        problem_id=99,
+        checker_path=tmp_path / "does_not_exist.cpp",
+        checker_cache_dir=checker_cache,
+    )[0]
+    assert missing.status == "SE"
+
+    broken_src = tmp_path / "broken.cpp"
+    broken_src.write_text("not valid c++", encoding="utf-8")
+    broken = judge_source(
+        settings=SETTINGS,
+        language=LANGS["python3"],
+        source_code="print(1)\n",
+        cases=case,
+        time_limit_ms=1000,
+        memory_limit_mb=256,
+        max_points=100,
+        checker_type="custom",
+        problem_id=100,
+        checker_path=broken_src,
+        checker_cache_dir=checker_cache,
+    )[0]
+    assert broken.status == "SE"
+
+
+def test_testlib_checker_works(tmp_path, checker_cache):
+    """FEATURES §4 F9 / §5: a testlib.h checker compiles and grades AC/WA."""
+    _require_lang("cpp17")
+    _require_lang("python3")
+    if not Path("/usr/local/include/testlib.h").is_file():
+        pytest.skip("testlib.h not installed in /usr/local/include")
+
+    (tmp_path / "1.in").write_text("10\n")
+    (tmp_path / "1.out").write_text("5 5\n")
+    case = [CaseFiles(1, tmp_path / "1.in", tmp_path / "1.out")]
+
+    checker_src = tmp_path / "checker.cpp"
+    checker_src.write_text(
+        """
+#include "testlib.h"
+
+int main(int argc, char* argv[]) {
+    registerTestlibCmd(argc, argv);
+    long long n = inf.readLong();
+    long long a = ouf.readLong();
+    long long b = ouf.readLong();
+    if (a + b != n) {
+        quitf(_wa, "expected sum %lld, got %lld", n, a + b);
+    }
+    quitf(_ok, "sum matches");
+}
+""",
+        encoding="utf-8",
+    )
+
+    ac = judge_source(
+        settings=SETTINGS,
+        language=LANGS["python3"],
+        source_code="print(2, 8)\n",
+        cases=case,
+        time_limit_ms=1000,
+        memory_limit_mb=256,
+        max_points=100,
+        checker_type="custom",
+        problem_id=77,
+        checker_path=checker_src,
+        checker_cache_dir=checker_cache,
+    )[0]
+    wa = judge_source(
+        settings=SETTINGS,
+        language=LANGS["python3"],
+        source_code="print(2, 9)\n",
+        cases=case,
+        time_limit_ms=1000,
+        memory_limit_mb=256,
+        max_points=100,
+        checker_type="custom",
+        problem_id=77,
+        checker_path=checker_src,
+        checker_cache_dir=checker_cache,
+    )[0]
+    assert ac.status == "AC"
+    assert wa.status == "WA"
 
 
 # --- F2: Run with custom input ---

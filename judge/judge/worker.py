@@ -1,4 +1,4 @@
-"""Main judge loop: claim PENDING test_runs -> submissions -> write result (FEATURES §3)."""
+"""Main judge loop: claim PENDING test_runs -> submissions -> plagiarism_jobs (FEATURES §3)."""
 
 import logging
 import signal
@@ -11,10 +11,12 @@ from judge import db
 from judge.config import JudgeSettings, load_settings
 from judge.engine import CaseFiles, judge_source, run_custom_input
 from judge.languages import LanguageConfig, load_languages
+from judge.plagiarism import PlagiarismPairResult, find_plagiarism_pairs
 from judge.verdict import SubmissionVerdict, TestRunOutcome, aggregate_submission, make_run_outcome
 
 log = logging.getLogger("judge.worker")
 STALE_CHECK_EVERY_SECONDS = 60
+CHECKER_FILENAME = "checker.cpp"
 
 
 def _resolve_inside(root: Path, relative: str) -> Path:
@@ -49,9 +51,15 @@ def process_job(
                 c.testcase_id,
                 _resolve_inside(root, c.input_path),
                 _resolve_inside(root, c.output_path),
+                is_sample=c.is_sample,
             )
             for c in problem.cases
         ]
+        checker_path = (
+            _resolve_inside(root, f"{job.problem_id}/{CHECKER_FILENAME}")
+            if problem.checker_type == "custom"
+            else None
+        )
         verdict, outcomes = judge_source(
             settings=settings,
             language=language,
@@ -60,6 +68,10 @@ def process_job(
             time_limit_ms=problem.time_limit_ms,
             memory_limit_mb=problem.memory_limit_mb,
             max_points=job.max_points,
+            checker_type=problem.checker_type,
+            float_epsilon=problem.float_epsilon,
+            problem_id=job.problem_id,
+            checker_path=checker_path,
         )
     except psycopg.OperationalError:
         raise  # DB problem: leave the job JUDGING; stale recovery will retry it
@@ -135,12 +147,49 @@ def process_test_run(
     return outcome
 
 
+def process_plagiarism_job(
+    conn: psycopg.Connection,
+    settings: JudgeSettings,
+    job: db.PlagiarismJobRow,
+) -> list[PlagiarismPairResult] | None:
+    """Run F11 plagiarism check for one problem in a contest. Errors mark the job FAILED."""
+    start = time.monotonic()
+    try:
+        snippets = db.load_best_submissions(conn, job.contest_id, job.problem_id)
+        pairs = find_plagiarism_pairs(snippets, min_similarity=settings.plagiarism_min_similarity)
+    except psycopg.OperationalError:
+        raise
+    except Exception as exc:
+        log.exception("plagiarism_job %s: failed", job.id)
+        try:
+            db.save_plagiarism_error(conn, job.id, str(exc)[:1000] or type(exc).__name__)
+        except db.JobLostError:
+            log.warning("plagiarism_job %s: no longer RUNNING, error discarded", job.id)
+        return None
+
+    try:
+        db.save_plagiarism_result(conn, job.id, pairs)
+    except db.JobLostError:
+        log.warning("plagiarism_job %s: no longer RUNNING, result discarded", job.id)
+        return None
+    total_ms = int((time.monotonic() - start) * 1000)
+    log.info(
+        "plagiarism_job id=%s contest=%s problem=%s pairs=%s total_ms=%s",
+        job.id,
+        job.contest_id,
+        job.problem_id,
+        len(pairs),
+        total_ms,
+    )
+    return pairs
+
+
 def step_once(
     conn: psycopg.Connection,
     settings: JudgeSettings,
     languages: dict[str, LanguageConfig],
 ) -> bool:
-    """Claim and run at most one job in priority order: test_runs -> submissions (FEATURES §3).
+    """Claim and run at most one job in priority order: test_runs -> submissions -> plagiarism.
 
     Returns True when a job was processed, False when all queues were empty.
     """
@@ -151,6 +200,10 @@ def step_once(
     job = db.claim_job(conn)
     if job is not None:
         process_job(conn, settings, languages, job)
+        return True
+    plag_job = db.claim_plagiarism_job(conn)
+    if plag_job is not None:
+        process_plagiarism_job(conn, settings, plag_job)
         return True
     return False
 
@@ -186,6 +239,9 @@ def main() -> None:
                 n_subs = db.recover_stale(conn, settings.stale_after_seconds)
                 if n_subs:
                     log.warning("reset %d stale JUDGING submission(s) to PENDING", n_subs)
+                n_plag = db.recover_stale_plagiarism_jobs(conn, settings.stale_after_seconds)
+                if n_plag:
+                    log.warning("reset %d stale RUNNING plagiarism_job(s) to PENDING", n_plag)
                 last_recover = time.monotonic()
             if not step_once(conn, settings, languages):
                 time.sleep(settings.poll_interval_ms / 1000)
