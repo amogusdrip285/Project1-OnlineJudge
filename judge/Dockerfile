@@ -2,8 +2,18 @@
 FROM python:3.12-slim-bookworm AS base
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc g++ openjdk-17-jdk-headless \
+    && apt-get install -y --no-install-recommends ca-certificates gcc g++ openjdk-17-jdk-headless \
     && rm -rf /var/lib/apt/lists/*
+
+# F9: install testlib.h into /usr/local/include so custom checkers can `#include "testlib.h"`.
+RUN python3 -c "\
+import os, urllib.request; \
+url = 'https://raw.githubusercontent.com/MikeMirzayanov/testlib/master/testlib.h'; \
+data = urllib.request.urlopen(url, timeout=30).read(); \
+assert b'registerTestlibCmd' in data, 'unexpected testlib.h content'; \
+path = '/usr/local/include/testlib.h'; \
+open(path, 'wb').write(data); \
+os.chmod(path, 0o644)"
 
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
