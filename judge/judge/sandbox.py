@@ -3,17 +3,22 @@
 Isolation layers (the container itself has no internet, see docker-compose `internal` network):
   * child runs in its own session/process group, killed as a group on timeout
   * environment is cleared (the child never sees DATABASE_URL etc.)
-  * when the judge runs as root, the child drops to an unprivileged uid
-  * rlimits: CPU, address space (unless managed by JVM), file size, process count, no core dumps
+  * open FDs are closed (`close_fds=True`), so the child never inherits the DB socket
+  * stdout/stderr/compile logs use anonymous unlinked TemporaryFile FDs (blocks symlink attacks)
+  * when the judge runs as root, the child drops to an unprivileged uid (10002)
+  * rlimits: CPU, address space (unless managed by JVM), file size, process count, open FDs, no core
 """
 
 import contextlib
 import math
 import os
 import resource
+import shutil
 import signal
 import subprocess
+import tempfile
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,6 +26,7 @@ SANDBOX_UID = 10002
 MIB = 1024 * 1024
 AS_SLACK_MB = 64  # address space needed by the runtime itself, on top of the problem limit
 MAX_PROCESSES = 64
+MAX_OPEN_FILES = 256  # enough for JVM + compilers, blocks FD-exhaustion bombs
 WALL_GRACE_SECONDS = 0.5  # wall-clock allowance beyond the CPU limit (catches sleeping programs)
 STDERR_KEEP_BYTES = 8 * 1024
 COMPILE_LOG_KEEP_BYTES = 64 * 1024
@@ -50,6 +56,25 @@ def _is_root() -> bool:
     return os.geteuid() == 0
 
 
+def _force_remove(func, path: str, _exc: BaseException) -> None:
+    """Restore owner permissions if untrusted code locked a file/dir with chmod 000."""
+    with contextlib.suppress(OSError):
+        os.chmod(path, 0o700)
+    with contextlib.suppress(OSError):
+        os.chmod(os.path.dirname(path), 0o700)
+    func(path)
+
+
+@contextlib.contextmanager
+def sandbox_tempdir(prefix: str = "judge-") -> Iterator[Path]:
+    """Create a per-job workdir that is always cleaned up even if user code chmods it 000."""
+    path = Path(tempfile.mkdtemp(prefix=prefix))
+    try:
+        yield path
+    finally:
+        shutil.rmtree(path, onexc=_force_remove)
+
+
 def prepare_workdir(workdir: Path) -> None:
     """Make the work directory usable by the sandbox user."""
     os.chmod(workdir, 0o700)
@@ -68,12 +93,24 @@ def _env(workdir: Path) -> dict[str, str]:
     return {**BASE_ENV, "HOME": str(workdir), "TMPDIR": str(workdir)}
 
 
-def _child_setup(*, cpu_s: int | None, as_bytes: int | None, fsize_bytes: int, nproc: int):
+def _child_setup(
+    *,
+    cpu_s: int | None,
+    as_bytes: int | None,
+    fsize_bytes: int,
+    nproc: int,
+    nofile: int = MAX_OPEN_FILES,
+):
     def setup() -> None:
         os.setsid()
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         resource.setrlimit(resource.RLIMIT_FSIZE, (fsize_bytes, fsize_bytes))
         resource.setrlimit(resource.RLIMIT_NPROC, (nproc, nproc))
+        _, hard_nofile = resource.getrlimit(resource.RLIMIT_NOFILE)
+        capped_nofile = (
+            nofile if hard_nofile == resource.RLIM_INFINITY else min(nofile, hard_nofile)
+        )
+        resource.setrlimit(resource.RLIMIT_NOFILE, (capped_nofile, capped_nofile))
         if cpu_s is not None:
             resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 1))
         if as_bytes is not None:
@@ -93,8 +130,8 @@ def _kill_group(pid: int) -> None:
 
 def compile_source(command: tuple[str, ...], workdir: Path, timeout_s: int) -> tuple[bool, str]:
     """Run the compiler. Returns (success, combined stdout+stderr)."""
-    log_path = workdir / "compile.log"
-    with log_path.open("wb") as log:
+    # Anonymous unlinked FD prevents a malicious build from replacing compile.log with a symlink.
+    with tempfile.TemporaryFile() as log:
         proc = subprocess.Popen(
             list(command),
             cwd=workdir,
@@ -102,6 +139,7 @@ def compile_source(command: tuple[str, ...], workdir: Path, timeout_s: int) -> t
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
+            close_fds=True,
             preexec_fn=_child_setup(cpu_s=None, as_bytes=None, fsize_bytes=64 * MIB, nproc=128),
         )
         try:
@@ -112,8 +150,8 @@ def compile_source(command: tuple[str, ...], workdir: Path, timeout_s: int) -> t
         finally:
             _kill_group(proc.pid)
             proc.wait()
-    with log_path.open("rb") as f:
-        text = f.read(COMPILE_LOG_KEEP_BYTES).decode("utf-8", errors="replace")
+        log.seek(0)
+        text = log.read(COMPILE_LOG_KEEP_BYTES).decode("utf-8", errors="replace")
     if timed_out:
         return False, f"Compilation timed out after {timeout_s}s\n{text}"
     return proc.returncode == 0, text
@@ -131,15 +169,18 @@ def run_program(
     max_stderr_bytes: int = STDERR_KEEP_BYTES,
 ) -> RunResult:
     """Run one testcase or custom input. Time is CPU time (user+sys); memory is peak RSS."""
-    out_path = workdir / "stdout.txt"
-    err_path = workdir / "stderr.txt"
     setup = _child_setup(
         cpu_s=math.ceil(time_limit_ms / 1000) + 1,
         as_bytes=(memory_limit_mb + AS_SLACK_MB) * MIB if use_rlimit_as else None,
         fsize_bytes=max_output_bytes + 1,
         nproc=MAX_PROCESSES,
     )
-    with stdin_path.open("rb") as fin, out_path.open("wb") as fout, err_path.open("wb") as ferr:
+    # Anonymous unlinked FDs for stdout/stderr: user code cannot symlink them to /proc or .out.
+    with (
+        stdin_path.open("rb") as fin,
+        tempfile.TemporaryFile() as fout,
+        tempfile.TemporaryFile() as ferr,
+    ):
         start = time.monotonic()
         proc = subprocess.Popen(
             list(command),
@@ -148,6 +189,7 @@ def run_program(
             stdin=fin,
             stdout=fout,
             stderr=ferr,
+            close_fds=True,
             preexec_fn=setup,
         )
         pid = proc.pid
@@ -165,20 +207,21 @@ def run_program(
             time.sleep(0.002)
         _kill_group(pid)  # clean up any leftover children
 
-    cpu_ms = int(round((usage.ru_utime + usage.ru_stime) * 1000))
-    signal_num = os.WTERMSIG(status) if os.WIFSIGNALED(status) else None
-    exit_code = None if signal_num is not None else os.WEXITSTATUS(status)
+        cpu_ms = int(round((usage.ru_utime + usage.ru_stime) * 1000))
+        signal_num = os.WTERMSIG(status) if os.WIFSIGNALED(status) else None
+        exit_code = None if signal_num is not None else os.WEXITSTATUS(status)
 
-    truncated = out_path.stat().st_size > max_output_bytes
-    if truncated or signal_num == signal.SIGXFSZ:
-        # Output limit hit. C++ gets SIGXFSZ; Python ignores that signal and fails with
-        # OSError(EFBIG) instead, so a non-zero exit here is the limit, not a real RE.
-        truncated, signal_num, exit_code = True, None, 0
+        out_size = fout.seek(0, os.SEEK_END)
+        truncated = out_size > max_output_bytes
+        if truncated or signal_num == signal.SIGXFSZ:
+            # Output limit hit. C++ gets SIGXFSZ; Python ignores that signal and fails with
+            # OSError(EFBIG) instead, so a non-zero exit here is the limit, not a real RE.
+            truncated, signal_num, exit_code = True, None, 0
 
-    with out_path.open("rb") as f:
-        stdout = f.read(max_output_bytes).decode("utf-8", errors="replace")
-    with err_path.open("rb") as f:
-        stderr = f.read(max_stderr_bytes).decode("utf-8", errors="replace")
+        fout.seek(0)
+        stdout = fout.read(max_output_bytes).decode("utf-8", errors="replace")
+        ferr.seek(0)
+        stderr = ferr.read(max_stderr_bytes).decode("utf-8", errors="replace")
 
     timed_out = killed or cpu_ms > time_limit_ms or signal_num == signal.SIGXCPU
     failed = signal_num is not None or exit_code != 0
