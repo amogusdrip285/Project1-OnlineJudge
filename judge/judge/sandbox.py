@@ -13,6 +13,7 @@ import contextlib
 import math
 import os
 import resource
+import secrets
 import shutil
 import signal
 import subprocess
@@ -22,7 +23,15 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-SANDBOX_UID = 10002
+# Pick a unique unprivileged UID per worker process (outside 0 and backend's 10001).
+# On Linux, RLIMIT_NPROC is counted per real UID across the host kernel, so scaled judge
+# containers (--scale judge=3) MUST NOT share a single UID or a fork bomb in one worker
+# would exhaust RLIMIT_NPROC for sibling containers.
+SANDBOX_UID_MIN = 20000
+SANDBOX_UID_SPAN = 40000
+SANDBOX_UID = int(
+    os.environ.get("JUDGE_SANDBOX_UID") or (SANDBOX_UID_MIN + secrets.randbelow(SANDBOX_UID_SPAN))
+)
 MIB = 1024 * 1024
 AS_SLACK_MB = 64  # address space needed by the runtime itself, on top of the problem limit
 MAX_PROCESSES = 64
