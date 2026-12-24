@@ -111,10 +111,13 @@ cd backend && DATABASE_URL=postgresql://oj:change-me@127.0.0.1:5432/oj_judge_tes
 cd ../judge && TEST_DATABASE_URL=postgresql://oj:change-me@127.0.0.1:5432/oj_judge_test uv run pytest tests/test_db.py
 ```
 
-Scale to multiple judge workers (F16; safe via `FOR UPDATE SKIP LOCKED`):
+Scale to multiple judge workers (F16; safe via `FOR UPDATE SKIP LOCKED`) and run the end-to-end
+security, feature & 30-submission load verification:
 
 ```bash
-docker compose up -d --scale judge=3
+docker compose up -d --build --wait --scale judge=3
+python scripts/smoke_test.py
+python judge/scripts/verify_stack.py
 ```
 
 ## Workflow
