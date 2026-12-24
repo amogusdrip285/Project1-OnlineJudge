@@ -128,6 +128,26 @@ def _kill_group(pid: int) -> None:
         os.killpg(pid, signal.SIGKILL)
 
 
+def _kill_and_reap_group(pgid: int) -> None:
+    """Kill and reap any reparented grandchildren in `pgid` (matters when the worker is PID 1).
+
+    On Linux, unreaped zombies still count against RLIMIT_NPROC for SANDBOX_UID. Using `-pgid`
+    ensures we only reap processes from this job's group, never a sibling worker thread's child.
+    """
+    _kill_group(pgid)
+    deadline = time.monotonic() + 1.0
+    while True:
+        try:
+            reaped, _ = os.waitpid(-pgid, os.WNOHANG)
+        except ChildProcessError:
+            return
+        if reaped == 0:
+            if time.monotonic() >= deadline:
+                return
+            _kill_group(pgid)
+            time.sleep(0.005)
+
+
 def compile_source(command: tuple[str, ...], workdir: Path, timeout_s: int) -> tuple[bool, str]:
     """Run the compiler. Returns (success, combined stdout+stderr)."""
     # Anonymous unlinked FD prevents a malicious build from replacing compile.log with a symlink.
@@ -150,6 +170,7 @@ def compile_source(command: tuple[str, ...], workdir: Path, timeout_s: int) -> t
         finally:
             _kill_group(proc.pid)
             proc.wait()
+            _kill_and_reap_group(proc.pid)
         log.seek(0)
         text = log.read(COMPILE_LOG_KEEP_BYTES).decode("utf-8", errors="replace")
     if timed_out:
@@ -205,7 +226,7 @@ def run_program(
                 _, status, usage = os.wait4(pid, 0)
                 break
             time.sleep(0.002)
-        _kill_group(pid)  # clean up any leftover children
+        _kill_and_reap_group(pid)  # clean up and reap any leftover children/grandchildren
 
         cpu_ms = int(round((usage.ru_utime + usage.ru_stime) * 1000))
         signal_num = os.WTERMSIG(status) if os.WIFSIGNALED(status) else None

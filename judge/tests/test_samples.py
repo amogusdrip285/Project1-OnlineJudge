@@ -388,7 +388,7 @@ def test_custom_run_ok(lang):
         time_limit_ms=1000,
         memory_limit_mb=256,
     )
-    assert (out.status, out.verdict) == ("DONE", "OK")
+    assert (out.status, out.verdict) == ("DONE", "OK"), out
     assert out.stdout == "42\n"
     assert out.stderr == ""
     assert out.compile_output is None
@@ -446,7 +446,7 @@ def test_custom_run_captures_and_truncates_stdout_and_stderr():
         time_limit_ms=1000,
         memory_limit_mb=256,
     )
-    assert (out.status, out.verdict) == ("DONE", "OK")
+    assert (out.status, out.verdict) == ("DONE", "OK"), out
     assert out.stdout is not None and "\x00" not in out.stdout
     assert out.stderr is not None
     assert len(out.stdout.encode("utf-8")) <= MAX_RUN_STDOUT_BYTES

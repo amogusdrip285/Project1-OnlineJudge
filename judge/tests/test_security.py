@@ -295,7 +295,7 @@ def test_fork_bomb_and_lingering_child_do_not_block_next_submission(tmp_path):
         time_limit_ms=1000,
     )
     assert time.monotonic() - start < 5
-    assert (orphan.status, orphan.verdict) == ("DONE", "OK")
+    assert (orphan.status, orphan.verdict) == ("DONE", "OK"), orphan
 
     # 3. Very next legitimate submission still gets AC.
     ac = judge_source(
