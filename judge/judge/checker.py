@@ -7,7 +7,14 @@ import tempfile
 import uuid
 from pathlib import Path
 
-from judge.sandbox import SANDBOX_UID, compile_source, prepare_workdir, run_program, write_source
+from judge.sandbox import (
+    SANDBOX_UID,
+    compile_source,
+    prepare_workdir,
+    run_program,
+    sandbox_tempdir,
+    write_source,
+)
 
 CHECKER_CACHE_DIR = Path(tempfile.gettempdir()) / "judge-checkers"
 CHECKER_TIME_LIMIT_MS = 10_000
@@ -60,8 +67,7 @@ def ensure_checker_binary(
         return binary_path
 
     source_text = source_path.read_text(encoding="utf-8")
-    with tempfile.TemporaryDirectory(prefix="judge-checker-build-") as tmp:
-        build_dir = Path(tmp)
+    with sandbox_tempdir(prefix="judge-checker-build-") as build_dir:
         prepare_workdir(build_dir)
         write_source(build_dir, "checker.cpp", source_text)
         ok, output = compile_source(CHECKER_COMPILE_CMD, build_dir, compile_timeout_seconds)
@@ -70,7 +76,7 @@ def ensure_checker_binary(
                 f"custom checker compilation failed for problem {problem_id}: {output[:500]}"
             )
         built = build_dir / "checker"
-        if not built.is_file():
+        if built.is_symlink() or not built.is_file():
             raise CheckerError(f"custom checker binary not produced for problem {problem_id}")
 
         staged = cache / f".checker_{problem_id}_{mtime_ns}_{uuid.uuid4().hex}"
@@ -101,8 +107,7 @@ def run_custom_checker(
 
     Exit code 0 -> AC, 1 -> WA, 2 -> WA (presentation error), anything else -> CheckerError (SE).
     """
-    with tempfile.TemporaryDirectory(prefix="judge-checker-run-") as tmp:
-        run_dir = Path(tmp)
+    with sandbox_tempdir(prefix="judge-checker-run-") as run_dir:
         prepare_workdir(run_dir)
         in_copy = run_dir / "input.txt"
         out_copy = run_dir / "output.txt"

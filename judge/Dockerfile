@@ -40,6 +40,6 @@ CMD ["python", "-m", "pytest", "-v"]
 # --- Runtime image (default target, used by docker compose) ---
 FROM base AS runtime
 COPY . .
-# Runs as root ON PURPOSE: the worker drops each submission's process to uid 10002
-# (see judge/sandbox.py). The container has no internet (compose `internal` network).
+# Runs as root ON PURPOSE: the worker drops each submission's process to an unprivileged uid
+# (unique per worker in 20000..59999, see judge/sandbox.py). No internet (`internal` network).
 CMD ["python", "main.py"]

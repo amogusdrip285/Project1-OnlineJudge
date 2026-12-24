@@ -1,7 +1,6 @@
 """Judge one source file against testcases or a single custom input. No database access here."""
 
 import logging
-import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,7 +8,13 @@ from pathlib import Path
 from judge.checker import CheckerError, ensure_checker_binary, run_custom_checker
 from judge.config import JudgeSettings
 from judge.languages import LanguageConfig
-from judge.sandbox import compile_source, prepare_workdir, run_program, write_source
+from judge.sandbox import (
+    compile_source,
+    prepare_workdir,
+    run_program,
+    sandbox_tempdir,
+    write_source,
+)
 from judge.verdict import (
     MAX_RUN_STDERR_BYTES,
     MAX_RUN_STDOUT_BYTES,
@@ -76,8 +81,7 @@ def judge_source(
                 [],
             )
 
-    with tempfile.TemporaryDirectory(prefix="judge-") as tmp:
-        workdir = Path(tmp)
+    with sandbox_tempdir(prefix="judge-") as workdir:
         prepare_workdir(workdir)
         write_source(workdir, language.source_file, source_code)
 
@@ -178,8 +182,7 @@ def run_custom_input(
     run_cmd = language.run_command(memory_limit_mb)
     use_rlimit_as = not language.memory_by_jvm
 
-    with tempfile.TemporaryDirectory(prefix="judge-run-") as tmp:
-        workdir = Path(tmp)
+    with sandbox_tempdir(prefix="judge-run-") as workdir:
         prepare_workdir(workdir)
         write_source(workdir, language.source_file, source_code)
 

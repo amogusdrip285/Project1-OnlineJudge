@@ -70,7 +70,7 @@ jobs:
       # rlimits and the sample verdict suite are tested for real.
       - name: Build judge test image
         run: docker build --target test -t oj-judge-test judge
-      - name: Tests (verdict samples, seed solutions, DB)
+      - name: Tests (verdict samples, security, seed solutions, DB, F16 load)
         run: >-
           docker run --rm --network host
           -e TEST_DATABASE_URL
@@ -85,11 +85,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
-      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: docker compose up -d --build --wait --wait-timeout 180 --scale judge=3
       - run: curl -fsS http://localhost:8000/api/health
-      # The real judge container judges the submission (fake_judge.py is no longer used in CI).
+      # The real judge containers judge all submissions (fake_judge.py is no longer used in CI).
       - name: Smoke test (login -> submit A+B -> AC -> points)
         run: python3 scripts/smoke_test.py
+      - name: End-to-end judge verify & 30-submission load test (3 workers)
+        run: python3 judge/scripts/verify_stack.py
       - if: failure()
         run: docker compose logs
       - if: always()
