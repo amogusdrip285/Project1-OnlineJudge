@@ -109,6 +109,7 @@ DATABASE_URL=postgresql://oj:change-me@db:5432/oj
 # --- Backend ---
 SEED_ON_START=true               # dev: load demo users/contest/problems on start (idempotent)
 SEED_DIR=/data/seed/problems     # ./data/seed is mounted read-only into the backend
+LIBRARY_DIR=/data/library        # ./data/library, also read-only (F21)
 JWT_SECRET=change-me-to-a-long-random-string
 JWT_EXPIRE_MINUTES=720
 CORS_ORIGINS=http://localhost:5173
@@ -507,6 +508,8 @@ While `PENDING`/`JUDGING`: `score` 0, `results` `[]`, `judged_at` `null`.
   Any broken rule → 400 with the reason, and the existing testcases are kept. A good upload
   **replaces** all testcases of the problem (old per-test results of past submissions are deleted with them).
 
+Endpoints and fields added later (F1–F18, admin reading) are in [FEATURES.md §4b](FEATURES.md).
+
 ### 6.3 Keeping both sides in sync
 
 - FastAPI generates `http://localhost:8000/openapi.json`. Once A's endpoints exist, C
@@ -648,8 +651,8 @@ Jobs run only when their folder changes (`paths:` filter), plus the integration 
 |---|---|
 | `backend` | `ruff check`, `pytest` against a Postgres service container |
 | `judge` | `ruff check`, `pytest` (includes the verdict sample suite) — must run on Linux |
-| `frontend` | `npm ci`, `eslint`, `tsc --noEmit`, `vitest`, `npm run build` |
-| `compose` (integration) | `docker compose up -d --build --wait`, run `python3 scripts/smoke_test.py`, then `docker compose down -v` |
+| `frontend` | `npm ci`, `prettier --check`, `eslint`, `vitest`, `npm run build` (runs `tsc` first) |
+| `compose` (integration) | `docker compose up -d --build --wait`, run `python3 scripts/smoke_test.py` and the Playwright browser tests, then `docker compose down -v` |
 
 `scripts/smoke_test.py` (written by A in week 2, standard library only so it also runs on Windows):
 log in as a seed student → submit the A+B solution → poll until final → assert `AC` and

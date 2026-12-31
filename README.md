@@ -33,9 +33,38 @@ start; it is safe to run again and never deletes submissions.
 | `student2` | `123456` | student — has an AC, a PARTIAL (70/100) and a CE submission |
 | `student3` | `123456` | student |
 
+Anyone else can create a student account at `/register` with an email address (one account per
+email; nothing is sent to it). Admin accounts are made with `scripts.create_admin`.
+
 Contest `project120261` has the 5 problems in [data/seed/problems/](data/seed/problems/) (560
-points in total). Each problem folder has `problem.yaml`, `statement.md`, `tests/` and reference
-`solutions/`.
+points in total). Each problem folder has `problem.yaml`, `statement.md`, `statement.vi.md`,
+`tests/` and reference `solutions/`.
+
+### Roadmap and problem library
+
+[data/library/](data/library/) holds 531 problems and `roadmap.yaml`, which puts them in
+order: 7 levels, 63 topics. The demo data includes it. Load it by hand (a real class, or after
+editing the roadmap) with:
+
+```bash
+docker compose exec backend python -m scripts.load_library
+```
+
+It adds only what is missing. Problems that exist already keep your edits; the roadmap itself is
+replaced by the file.
+
+To add a problem, create `data/library/problems/<CODE>/`:
+
+| File | What |
+|---|---|
+| `problem.yaml` | code, titles (`title`, `title_vi`), level, limits, tags, number of samples |
+| `statement.md`, `statement.vi.md` | the statement in English and Vietnamese |
+| `solutions/` | `ac.cpp`; `ac.py` or a simple slow `brute.py`; wrong solutions as `wa.*` |
+| `tests.zip` | written by the generator below |
+
+Then describe its inputs in the file of its level in `data/library/inputs/`, add the code to a topic
+in `roadmap.yaml` and run `python data/library/generate.py <CODE>` (needs g++ and Python). It writes
+a test only if the two solutions agree. The judge tests run every solution against its limits.
 
 ### Without the real judge
 
@@ -61,8 +90,9 @@ python scripts/smoke_test.py   # login -> submit A+B -> AC -> points updated
 |---|---|---|
 | `backend/` | A | FastAPI REST API, DB models, Alembic migrations |
 | `judge/` | B | Judge worker (`cpp17`, `python3`, `c11`, `java17`; submissions, custom runs, checkers, plagiarism) |
-| `frontend/` | C | React app — *placeholder for now* |
+| `frontend/` | C | React app for students and teachers (English and Vietnamese) |
 | `data/seed/problems/` | all | Sample problems + testcases committed to git |
+| `data/library/` | all | Roadmap and its problems, with tests and solutions |
 | `docs/` | all | Plans and specs — start with [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) |
 
 ## Backend development
@@ -101,7 +131,7 @@ Full test suite (sandbox rlimits, uid drop, verdict samples, seed solutions) ins
 
 ```bash
 docker build --target test -t oj-judge-test judge
-docker run --rm -v "$PWD/data/seed:/data/seed:ro" oj-judge-test
+docker run --rm -v "$PWD/data/seed:/data/seed:ro" -v "$PWD/data/library:/data/library:ro" oj-judge-test
 ```
 
 DB tests (requires a disposable Postgres DB with backend migrations applied):
@@ -119,6 +149,46 @@ docker compose up -d --build --wait --scale judge=3
 python scripts/smoke_test.py
 python judge/scripts/verify_stack.py
 ```
+
+## Frontend development
+
+Needs Node 24. Details: [frontend/README.md](frontend/README.md).
+
+```bash
+cd frontend
+npm ci
+npm run dev                  # mock data, no backend needed: student1 / 123456
+VITE_USE_MOCKS=false npm run dev   # against the API on :8000
+npm run lint && npm test && npm run build
+npm run e2e                  # browser tests; needs the whole stack with demo data
+```
+
+## Use it for a real class
+
+`docker-compose.prod.yml` serves the built app with nginx on port 80 and hides the API behind it
+(Docker Compose 2.24 or newer).
+
+1. In `.env` set `ENV=production`, `SEED_ON_START=false`, a random `JWT_SECRET`
+   (`openssl rand -hex 32`) and a new `POSTGRES_PASSWORD` (also inside `DATABASE_URL`).
+2. Start it:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   ```
+3. Create the first admin (it asks for a password):
+   ```bash
+   docker compose exec backend python -m scripts.create_admin teacher1 --name "Nguyen Van A"
+   ```
+4. Load the roadmap and its problems (optional; it adds no accounts and no contests):
+   ```bash
+   docker compose exec backend python -m scripts.load_library
+   ```
+5. Sign in, write a problem, create a contest and import the class from a CSV file.
+
+If a student forgets their password: `... python -m scripts.create_admin <username> --reset`.
+
+Two things are up to you: put an HTTPS proxy in front when the site is reachable from the
+internet (passwords travel in plain text over HTTP), and back up the `pgdata` and `problems`
+volumes.
 
 ## Workflow
 

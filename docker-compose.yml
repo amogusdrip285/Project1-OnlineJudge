@@ -20,6 +20,7 @@ services:
     volumes:
       - problems:/data/problems # named volume: writable by the non-root backend user
       - ./data/seed:/data/seed:ro # seed problems, read by scripts/seed.py
+      - ./data/library:/data/library:ro # roadmap and its problems, read by scripts/load_library.py
     depends_on:
       db: { condition: service_healthy }
     networks: [default]
@@ -43,7 +44,9 @@ services:
     pids_limit: 256
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: dev # docker-compose.prod.yml serves the built app with nginx
     env_file: .env
     ports: ["5173:5173"]
 

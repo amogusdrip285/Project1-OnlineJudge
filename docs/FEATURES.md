@@ -36,6 +36,9 @@ envelope, pagination envelope).
 | F18 | Live status via Server-Sent Events | Faster, nicer than polling | P3 | ● | | ● |
 | F19 | Stronger sandbox (`isolate`) | Better security | P3 | | ● | |
 | F20 | Dark mode | Polish | P3 | | | ● |
+| F21 | Roadmap, problem library, Vietnamese statements | Learn algorithms in order, in both languages | P3 | ● | | ● |
+| F22 | Submission history, results of a problem | See your own progress and how others did | P3 | ● | | ● |
+| F23 | Sign-up with an email address | People can start without a teacher | P3 | ● | | ● |
 
 ● = main work, ○ = small change.
 
@@ -325,7 +328,7 @@ student1,Nguyen Van A,100,100,...,5170,53
   "errors": [ { "line": 7, "reason": "username is empty" } ] }
 ```
   Validates every row first. If any row has an error, nothing is saved (all or nothing).
-- `GET /api/admin/users?search=&page=&size=` → paginated `{id, username, full_name, role, created_at}`.
+- `GET /api/admin/users?search=&page=&size=` → paginated `{id, username, full_name, role, email, created_at}`.
 - `POST /api/admin/contests/{id}/participants` `{ "user_ids": [2,3] }` / `DELETE .../participants/{user_id}`.
 - `GET /api/admin/contests/{id}/participants?page=&size=`.
 - `POST /api/auth/change-password` `{ "old_password": "...", "new_password": "..." }` → 204.
@@ -463,7 +466,9 @@ there is a list in a side panel. Markdown is rendered with the same safe rendere
 
 ### F15 — Draft autosave + load last submission (P2) · C
 
-- Save editor content to localStorage every 2 s under key `draft:<contest_id>:<problem_id>:<language>`.
+- Save editor content to localStorage every 2 s under key
+  `draft:<user_id>:<contest_id>:<problem_id>:<language>`. (The user id was added while building it:
+  lab computers are shared, and the next student must not find someone else's code.)
 - When the problem page opens, restore the draft for the selected language.
 - "Load last submission" button: fetches the latest submission via the existing submissions API.
 - No backend change.
@@ -488,6 +493,16 @@ and runs a load test: 30 submissions at once, all judged correctly, none judged 
 - **F19 `isolate` sandbox:** run each test with [isolate](https://github.com/ioi/isolate)
   (cgroups-based, used by IOI) instead of plain `setrlimit`.
 - **F20 Dark mode:** MUI theme toggle, saved in localStorage.
+- **F21 Roadmap:** levels, groups and topics of practice problems with the student's progress. Texts
+  and problem statements exist in English and Vietnamese. A visitor sees Vietnamese until they choose
+  English.
+- **F23 Sign-up:** a visitor creates a student account with a name, username, email and password.
+  One mailbox has one account. No verification mail is sent yet.
+- **F22 History and results:** a page with all of the user's submissions, and on each problem a tab
+  with who solved it, the fastest solutions, how often each verdict occurred, and for each submission
+  the running time and the number of passed tests. Nobody's source code is shown.
+- **Hints:** a quote (`> …`) at the very end of a statement is a hint. The problem page keeps it closed
+  behind a button. The API returns the statement unchanged.
 
 ---
 
@@ -531,7 +546,7 @@ not. `code` can't be changed. `float_epsilon` is 1e-12 … 1.
 names are trimmed; passwords are kept exactly as typed.
 - F6 `POST /api/admin/contests/{id}/participants` → 200 `{ "added": 2 }` (new participants only);
   an unknown user id → 404. `DELETE .../participants/{user_id}` for a non-participant → 404.
-  `GET /api/admin/users` and `.../participants` → page of `{id, username, full_name, role, created_at}`,
+  `GET /api/admin/users` and `.../participants` → page of `{id, username, full_name, role, email, created_at}`,
   sorted by username, default `size` 20. `search` matches username or full name.
 - F6 `POST /api/auth/change-password`: wrong old password → **400** (not 401, so the frontend
   doesn't log the user out).
@@ -548,6 +563,76 @@ names are trimmed; passwords are kept exactly as typed.
   counts judged submissions only.
 - F13 `GET /api/contests/{id}/announcements` is a plain list (not paginated); the contest must be
   visible to the user. `POST` → 201 `{id, title, body_md, created_at}`; title 1–200 chars.
+
+**F17 practice**
+- `GET /api/practice/problems?tag=&level=&search=&page=1&size=5` → page envelope + `tags` (all
+  practice tags, sorted). Item: `{id, contest_id, code, title, level, tags, max_points,
+  points_earned, is_complete, solved_count, attempted_count}`.
+- `contest_id` is the hidden contest with code `practice`. Opening, running and submitting use the
+  ordinary contest endpoints with that id; every practice problem is worth 100 points. The hidden
+  contest is not in contest lists, and its code is reserved (creating it → 409).
+- Admin problem object, create and `PATCH`: + `tags` (max 10, each max 30 chars, stored in lower
+  case) and `is_practice`. Setting `is_practice` attaches the problem to the hidden contest.
+
+**F23 sign-up**
+- `POST /api/auth/register` `{username, full_name, email, password}` → 201 `{token, user}` (same shape
+  as login; the role is always `student`). Usernames: 3–50 chars of `A-Z a-z 0-9 _ . -`, unique
+  whatever the case. 400 `EMAIL_INVALID`, 409 `EMAIL_TAKEN`, 409 `USERNAME_TAKEN`.
+- `users.email` is the address as typed; `users.email_key` (unique) is the same for every spelling of
+  one mailbox: lower case, no `+tag`, and no dots for Gmail. Both are null for imported accounts.
+- F6 import: a username that someone registered themselves is a row error, not `existing`, so a
+  stranger who took a student's username does not get into a private contest.
+- Only admins see emails (`email` in `GET /api/admin/users`; `search` matches it too).
+
+**F21 roadmap and Vietnamese texts**
+- `GET /api/roadmap` → `{contest_id, levels: [{position, title, title_vi, description,
+  description_vi, groups: [{title, title_vi, topics: [{slug, title, title_vi, description,
+  description_vi, problems: [{id, code, title, title_vi, level, max_points, points_earned,
+  is_complete}]}]}]}]}`. `contest_id` is the hidden practice contest. Problems that are not in
+  practice are left out, and so are topics, groups and levels without problems.
+- The structure is one JSON document in table `roadmaps`, replaced by `scripts/load_library.py` from
+  `data/library/roadmap.yaml`.
+- `problems` has `title_vi` and `statement_vi_md` (`''` = not translated; the UI then shows the
+  main text). `title_vi` is in every response with a problem's `title`, `problem_title_vi` in
+  submissions, `statement_vi_md` in the problem detail and the admin problem object. Create and
+  `PATCH` accept both, and `search` also matches `title_vi`.
+
+**F22 history and results**
+- `GET /api/submissions?status=&language=&search=&page=&size=` → page of the user's own submissions in
+  practice and in contests, newest first, with problem, contest, verdict, passed tests, time and memory.
+- `GET /api/contests/{c}/problems/{p}/stats` → number of users who solved and tried the problem, number
+  of submissions, counts per verdict and the fastest accepted solution of each user (top of the list).
+- `GET /api/contests/{c}/problems/{p}/submissions?status=&page=&size=` → page of everyone's submissions.
+  `can_open` says whether the user may open the detail page (own submission, or role `admin`).
+- Practice results are always visible and count every account. In a real contest the two endpoints
+  follow the leaderboard: they leave out admins and answer 403 `LEADERBOARD_HIDDEN` when it is hidden,
+  and 403 before the contest starts.
+
+**F18 live status**
+- `GET /api/submissions/{id}/events` (Bearer token, owner or admin) → `text/event-stream` with
+  `event: status`, `data: {"id": 1, "status": "JUDGING"}` for each change. It ends after the final
+  status or after 120 s. `EventSource` can't send the token, so the frontend reads it with `fetch`;
+  when it breaks, the page polls `GET /api/submissions/{id}` every 1.5 s.
+
+**Reading for the admin UI** (role `admin`)
+
+| Method & path | Response |
+|---|---|
+| `GET /api/admin/problems?search=&page=&size=` | page of `{id, code, title, level, is_practice, tags, testcase_count, contest_count}` |
+| `GET /api/admin/problems/{id}` | problem object |
+| `GET /api/admin/contests/{id}` | contest object |
+| `GET /api/admin/contests/{id}/problems` | list of `{problem_id, code, title, level, max_points, order_index, testcase_count, submission_count}` |
+| `PATCH /api/admin/contests/{id}/problems/{problem_id}` | body: `max_points` and/or `order_index`; past submissions keep their points |
+| `DELETE /api/admin/contests/{id}/problems/{problem_id}` | 204; submissions are kept |
+| `GET /api/admin/contests/{id}/submissions?problem_id=&status=&search=&page=&size=` | page of submissions of all students, + `username`, `full_name` |
+
+**More additive fields:** `position` (1-based place in the contest) in the problem list and problem
+detail; `username` and `full_name` in submission detail.
+
+**First admin in production:** `python -m scripts.create_admin <username>` (also resets passwords).
+
+**Not built:** F19 (`isolate`). It needs a privileged judge container; the current sandbox
+(separate uid, rlimits, no network, read-only root) and its security tests stay in place.
 
 ---
 

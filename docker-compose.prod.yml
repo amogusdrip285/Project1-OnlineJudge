@@ -1,0 +1,23 @@
+# For a real class, on top of docker-compose.yml (needs Docker Compose 2.24 or newer):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# First set in .env: ENV=production, SEED_ON_START=false, a random JWT_SECRET and a new
+# POSTGRES_PASSWORD (also inside DATABASE_URL).
+services:
+  db:
+    restart: unless-stopped
+
+  backend:
+    restart: unless-stopped
+    ports: !reset [] # only nginx is reachable from outside
+
+  judge:
+    restart: unless-stopped
+
+  frontend:
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      target: prod
+    ports: !override ["80:8080"]
+    depends_on:
+      backend: { condition: service_healthy }

@@ -75,13 +75,30 @@ jobs:
           docker run --rm --network host
           -e TEST_DATABASE_URL
           -v "$PWD/data/seed:/data/seed:ro"
+          -v "$PWD/data/library:/data/library:ro"
           oj-judge-test python -m pytest -v -rs
 
-  # C: add the `frontend` job here once frontend/ has tests.
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build # type-checks first
 
   compose:
     runs-on: ubuntu-latest
-    needs: [backend, judge]
+    needs: [backend, judge, frontend]
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
@@ -90,6 +107,30 @@ jobs:
       # The real judge containers judge all submissions (fake_judge.py is no longer used in CI).
       - name: Smoke test (login -> submit A+B -> AC -> points)
         run: python3 scripts/smoke_test.py
+      # The compose frontend already serves the app on :5173, so Playwright uses that one.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Browser tests (student, feedback and admin flows)
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          if-no-files-found: ignore
+      - name: Production image builds and serves the app
+        run: |
+          docker build --target prod -t oj-frontend-prod frontend
+          docker run -d --name web -p 8080:8080 oj-frontend-prod
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8080/ | grep -q 'id="root"'
+          docker rm -f web
       - name: End-to-end judge verify & 30-submission load test (3 workers)
         run: python3 judge/scripts/verify_stack.py
       - if: failure()
