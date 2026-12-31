@@ -1,11 +1,20 @@
 # Online Judge
 
-A small online judge for a school project: contests, problems, code submissions, automatic
-judging with partial scores.
+An online judge for a school project, in Vietnamese and English:
+
+- **Students** solve problems in contests or follow a roadmap of 531 practice problems from first
+  programs to expert topics, in C++, C, Java or Python. They can try code on their own input first.
+- **Every submission is judged automatically**, with partial scores and results per test. There are
+  leaderboards, a submission history and a results page for each problem.
+- **Teachers** create problems and contests, import a class from a CSV file, export scores to Excel,
+  rejudge, post announcements and check for copied code.
+
+The site opens in Vietnamese; the language and the light or dark theme can be switched in the header.
 
 ## Run it
 
-Needs Docker Desktop (Windows: WSL 2 backend).
+Needs only Docker: Docker Desktop on Windows (WSL 2 backend) and macOS, or Docker Engine with the
+Compose plugin on Linux.
 
 ```bash
 cp .env.example .env
@@ -14,12 +23,12 @@ docker compose up --build
 
 | What | URL |
 |---|---|
-| Frontend | http://localhost:5173 |
+| The site | http://localhost:5173 |
 | API health | http://localhost:8000/api/health |
 | API docs (Swagger) | http://localhost:8000/docs |
 | Postgres | `127.0.0.1:5432` (not `localhost`: on Windows it tries IPv6 first and hangs), user/db `oj`, password in `.env` |
 
-Stop with `Ctrl+C`; wipe the database **and** the testcase volume with `docker compose down -v`.
+The first start takes a while: it builds the images and loads 531 problems. Stop with `Ctrl+C`; wipe the database **and** the testcase volume with `docker compose down -v`.
 
 ### Demo data
 
@@ -34,7 +43,8 @@ start; it is safe to run again and never deletes submissions.
 | `student3` | `123456` | student |
 
 Anyone else can create a student account at `/register` with an email address (one account per
-email; nothing is sent to it). Admin accounts are made with `scripts.create_admin`.
+email; nothing is sent to it). More admins:
+`docker compose exec backend python -m scripts.create_admin <username> --name "<full name>"`.
 
 Contest `project120261` has the 5 problems in [data/seed/problems/](data/seed/problems/) (560
 points in total). Each problem folder has `problem.yaml`, `statement.md`, `statement.vi.md`,
@@ -63,7 +73,7 @@ To add a problem, create `data/library/problems/<CODE>/`:
 | `tests.zip` | written by the generator below |
 
 Then describe its inputs in the file of its level in `data/library/inputs/`, add the code to a topic
-in `roadmap.yaml` and run `python data/library/generate.py <CODE>` (needs g++ and Python). It writes
+in `roadmap.yaml` and run `python3 data/library/generate.py <CODE>` (needs g++ and Python). It writes
 a test only if the two solutions agree. The judge tests run every solution against its limits.
 
 ### Without the real judge
@@ -81,10 +91,12 @@ docker compose exec backend python -m scripts.fake_judge
 From the repo root, with the stack running (and a judge or the fake judge):
 
 ```bash
-python scripts/smoke_test.py   # login -> submit A+B -> AC -> points updated
+python3 scripts/smoke_test.py  # login -> submit A+B -> AC -> points updated
 ```
 
 ## Project layout
+
+A, B and C are the three team members (backend, judge, frontend).
 
 | Folder | Owner | What |
 |---|---|---|
@@ -93,9 +105,13 @@ python scripts/smoke_test.py   # login -> submit A+B -> AC -> points updated
 | `frontend/` | C | React app for students and teachers (English and Vietnamese) |
 | `data/seed/problems/` | all | Sample problems + testcases committed to git |
 | `data/library/` | all | Roadmap and its problems, with tests and solutions |
+| `scripts/` | A | Smoke test of the running stack |
+| `.github/` | all | CI workflow and pull request template |
 | `docs/` | all | Plans and specs — start with [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) |
 
 ## Backend development
+
+Needs [uv](https://docs.astral.sh/uv/), which also installs Python 3.12 or newer.
 
 ```bash
 cd backend
@@ -124,7 +140,7 @@ uv run alembic revision -m "f01 leaderboard"   # then write upgrade()/downgrade(
 cd judge
 uv sync                      # install deps into judge/.venv
 uv run ruff check . && uv run ruff format .
-uv run pytest                # pure unit tests (Linux/DB tests skip automatically on Windows)
+uv run pytest                # tests that need Linux, a compiler or a database are skipped without it
 ```
 
 Full test suite (sandbox rlimits, uid drop, verdict samples, seed solutions) inside Docker (Linux):
@@ -134,9 +150,11 @@ docker build --target test -t oj-judge-test judge
 docker run --rm -v "$PWD/data/seed:/data/seed:ro" -v "$PWD/data/library:/data/library:ro" oj-judge-test
 ```
 
-DB tests (requires a disposable Postgres DB with backend migrations applied):
+DB tests, in a database of their own (they empty its tables) with the backend's migrations:
 
 ```bash
+docker compose up -d db
+docker compose exec db createdb -U oj oj_judge_test
 cd backend && DATABASE_URL=postgresql://oj:change-me@127.0.0.1:5432/oj_judge_test uv run alembic upgrade head
 cd ../judge && TEST_DATABASE_URL=postgresql://oj:change-me@127.0.0.1:5432/oj_judge_test uv run pytest tests/test_db.py
 ```
@@ -146,8 +164,8 @@ security, feature & 30-submission load verification:
 
 ```bash
 docker compose up -d --build --wait --scale judge=3
-python scripts/smoke_test.py
-python judge/scripts/verify_stack.py
+python3 scripts/smoke_test.py
+python3 judge/scripts/verify_stack.py
 ```
 
 ## Frontend development
@@ -182,13 +200,19 @@ npm run e2e                  # browser tests; needs the whole stack with demo da
    ```bash
    docker compose exec backend python -m scripts.load_library
    ```
-5. Sign in, write a problem, create a contest and import the class from a CSV file.
+5. Sign in at `http://<server>/`, write a problem, create a contest and import the class from a CSV
+   file with the header `username,full_name,password` (UTF-8, passwords of at least 6 characters).
 
 If a student forgets their password: `... python -m scripts.create_admin <username> --reset`.
 
-Two things are up to you: put an HTTPS proxy in front when the site is reachable from the
-internet (passwords travel in plain text over HTTP), and back up the `pgdata` and `problems`
-volumes.
+Know before you open it to the internet:
+
+- **Use HTTPS.** Over plain HTTP passwords can be read on the way. Put an HTTPS proxy or a tunnel
+  (for example Cloudflare Tunnel) in front of port 80.
+- **Anyone can sign up** at `/register` and sees the public contests, the practice problems and the
+  roadmap. For an exam, make the contest private and add its participants.
+- **Back up** the volumes `pgdata` (database) and `problems` (testcases). The database alone:
+  `docker compose exec -T db pg_dump -U oj oj | gzip > backup.sql.gz`.
 
 ## Workflow
 
@@ -198,9 +222,15 @@ yourself when CI is green, and post the link in the group chat. Details:
 
 ## Docs
 
-- [docs/PLAN.md](docs/PLAN.md) — MVP scope and work split
-- [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) — DB, API and judge specs, conventions, schedule
-- [docs/FEATURES.md](docs/FEATURES.md) — features for weeks 4–6
-- [docs/PERSON_A.md](docs/PERSON_A.md) — backend plan
-- [docs/WEEK2_PLAN.md](docs/WEEK2_PLAN.md) — week 2 (walking skeleton) plan for A, B, C
-- [docs/reports/](docs/reports/) — weekly progress reports
+How it works now:
+
+- [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) — tables, API and judge rules, conventions, CI
+- [docs/FEATURES.md](docs/FEATURES.md) — every feature after the MVP (F1–F23) with its API
+- [docs/PERSON_A.md](docs/PERSON_A.md) — backend: layout, security rules, tests
+- [frontend/README.md](frontend/README.md) — frontend: layout, commands, rules
+
+Kept as a record:
+
+- [docs/PLAN.md](docs/PLAN.md) — the MVP plan and work split
+- [docs/WEEK2_PLAN.md](docs/WEEK2_PLAN.md) — week 2 plan for A, B, C
+- [docs/reports/](docs/reports/) — progress reports

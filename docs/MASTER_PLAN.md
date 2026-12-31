@@ -4,9 +4,14 @@ This document is the **single source of truth** for how the three parts (Backend
 Frontend) fit together. If your code follows this file, merging is just `git merge`.
 
 - Scope, MVP tasks per person: see [PLAN.md](PLAN.md).
-- Features for weeks 4–6 and their DB/API specs: see [FEATURES.md](FEATURES.md).
+- Everything built after the MVP (F1–F23), with its DB/API specs: see [FEATURES.md](FEATURES.md).
 - Week 2 day-by-day plan for A, B, C: see [WEEK2_PLAN.md](WEEK2_PLAN.md).
 - This file: the **shared specs** (DB, API, judge), **conventions**, **git workflow** and **schedule**.
+
+**State (31/12/2026):** §2–§8 and §10 describe the code on `main` as it is now. §9, §11 and §13 are
+how we planned the work; they are kept as a record. When this file and the code differ, that is a
+bug in one of them: `backend/alembic/` is right about tables and `http://localhost:8000/docs` about
+the API.
 
 > If you need to change something in this file (a table, a JSON field…), just change it and tell
 > the others in the group chat so the docs and the code stay the same.
@@ -47,39 +52,45 @@ Project1-OnlineJudge/
 │   ├── pull_request_template.md
 │   └── workflows/ci.yml
 ├── .env.example                 # shared — every env var used by any service
-├── .gitignore                   # shared
-├── docker-compose.yml           # shared
+├── .gitattributes               # LF line endings, zip files are binary
+├── docker-compose.yml           # shared — development and CI
+├── docker-compose.prod.yml      # on top of it for a real class (nginx on port 80)
 ├── README.md                    # shared — how to run
 ├── docs/
-│   ├── PLAN.md
+│   ├── PLAN.md                  # the MVP plan from week 1
 │   ├── MASTER_PLAN.md           # this file
-│   ├── FEATURES.md              # weeks 4–6 features + their DB/API specs
+│   ├── FEATURES.md              # features after the MVP + their DB/API specs
+│   ├── PERSON_A.md              # backend guide
 │   ├── WEEK2_PLAN.md            # week 2 (M2) day-by-day plan
-│   └── reports/                 # weekly progress reports for the teacher
+│   └── reports/                 # progress reports for the teacher
 ├── data/
-│   ├── seed/problems/           # committed sample problems (testcases for seed data)
+│   ├── seed/problems/           # 5 demo problems with testcases
+│   ├── library/                 # roadmap.yaml, 531 problems and their test generator (F21)
 │   └── problems/                # placeholder only; runtime testcases live in the `problems` volume (§3.3)
 ├── scripts/
 │   └── smoke_test.py            # end-to-end check used by CI (§10.4)
-├── backend/                     # A
-│   ├── Dockerfile
-│   ├── pyproject.toml
+├── backend/                     # A — FastAPI; details in PERSON_A.md §2
+│   ├── Dockerfile, entrypoint.sh, pyproject.toml, uv.lock
 │   ├── alembic/                 # ONLY A creates migrations
-│   ├── app/
+│   ├── app/                     # routers, services, schemas, models
+│   ├── scripts/                 # seed, load_library, create_admin, fake_judge, cleanup_test_runs
 │   └── tests/
 ├── judge/                       # B
-│   ├── Dockerfile
-│   ├── pyproject.toml
+│   ├── Dockerfile, main.py, pyproject.toml, uv.lock
 │   ├── languages.yaml
-│   ├── judge/
-│   ├── samples/                 # programs that must produce each verdict
+│   ├── judge/                   # worker, db, engine, sandbox, compare, checker, verdict, plagiarism
+│   ├── samples/                 # programs that must produce each verdict, per language
+│   ├── scripts/verify_stack.py  # security + load check of the running stack
 │   └── tests/
-└── frontend/                    # C
-    ├── Dockerfile
+└── frontend/                    # C — details in frontend/README.md
+    ├── Dockerfile, nginx.conf   # `dev` and `prod` targets
     ├── package.json
+    ├── e2e/                     # Playwright tests
     └── src/
         ├── api/                 # API client + types matching §6
-        └── mocks/               # mock responses matching §6 exactly
+        ├── pages/, components/, layout/, lib/, auth/, theme/, i18n/
+        ├── mocks/               # mock API for working without a backend
+        └── test/                # vitest
 ```
 
 ---
@@ -90,39 +101,48 @@ Project1-OnlineJudge/
 
 | Compose service | Port (host:container) | Talks to | Notes |
 |---|---|---|---|
-| `db` | `5432:5432` | — | `postgres:16` |
+| `db` | `127.0.0.1:5432:5432` | — | `postgres:16`; reachable from this machine only |
 | `backend` | `8000:8000` | `db` | Base path `/api`, Swagger at `/docs` |
-| `judge` | none | `db` | **No network except to `db`** |
+| `judge` | none | `db` | **No network except to `db`**. Can be scaled: `--scale judge=3` |
 | `frontend` | `5173:5173` | `backend` (from browser) | Vite dev server |
+
+With `docker-compose.prod.yml` only the frontend is reachable: nginx on port 80 serves the built app
+and forwards `/api` to `backend`. How to set it up: [README](../README.md).
 
 Inside Docker, services reach each other by service name (`db`, `backend`), **never** `localhost`.
 
 ### 3.2 Environment variables (`.env.example`)
 
 ```dotenv
+ENV=development
+
 # --- Database (backend + judge) ---
 POSTGRES_USER=oj
 POSTGRES_PASSWORD=change-me
 POSTGRES_DB=oj
 DATABASE_URL=postgresql://oj:change-me@db:5432/oj
 
+# --- Shared testcase storage (backend read-write, judge read-only) ---
+PROBLEMS_DIR=/data/problems
+
 # --- Backend ---
-SEED_ON_START=true               # dev: load demo users/contest/problems on start (idempotent)
-SEED_DIR=/data/seed/problems     # ./data/seed is mounted read-only into the backend
-LIBRARY_DIR=/data/library        # ./data/library, also read-only (F21)
+SEED_ON_START=true                 # dev only: demo users/contest/problems (refused when ENV=production)
+SEED_DIR=/data/seed/problems
+LIBRARY_DIR=/data/library          # roadmap and problem library
 JWT_SECRET=change-me-to-a-long-random-string
 JWT_EXPIRE_MINUTES=720
 CORS_ORIGINS=http://localhost:5173
-PROBLEMS_DIR=/data/problems
 MAX_SOURCE_BYTES=65536
 SUBMIT_COOLDOWN_SECONDS=5
+RUN_COOLDOWN_SECONDS=3            # F2 run with custom input
+RUN_MAX_INPUT_BYTES=65536          # F2
 
 # --- Judge ---
-PROBLEMS_DIR=/data/problems
 JUDGE_POLL_INTERVAL_MS=500
 JUDGE_STALE_AFTER_SECONDS=120
 JUDGE_COMPILE_TIMEOUT_SECONDS=10
 JUDGE_MAX_OUTPUT_BYTES=16777216
+PLAGIARISM_MIN_SIMILARITY=0.5      # F11: pairs below this are not stored
 
 # --- Frontend ---
 VITE_API_BASE_URL=http://localhost:8000/api
@@ -137,58 +157,23 @@ The named volume `problems` is mounted at **`/data/problems`** in `backend` (rea
 `judge` (**read-only**). It is a named volume, not a bind mount of `./data/problems`, because the
 backend runs as uid 10001 and cannot write into a host folder owned by another uid on Linux/CI.
 Inspect it with `docker compose exec backend ls /data/problems`; wipe it with `docker compose down -v`.
-The backend also mounts `./data/seed` read-only at `/data/seed` for the seed script.
+The backend also mounts, read-only, `./data/seed` at `/data/seed` for the seed script and
+`./data/library` at `/data/library` for `scripts/load_library.py`.
 
-### 3.4 docker-compose skeleton (created on Day 0)
+### 3.4 What `docker-compose.yml` guarantees
 
-```yaml
-services:
-  db:
-    image: postgres:16
-    env_file: .env
-    ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
-      interval: 3s
-      retries: 20
+The file itself is the reference. These points must stay true when it changes:
 
-  backend:
-    build: ./backend
-    env_file: .env
-    ports: ["8000:8000"]
-    volumes: ["problems:/data/problems"]
-    depends_on: { db: { condition: service_healthy } }
+- `db` has a health check; `backend` waits for it, and `judge` waits for a healthy `backend`.
+- `judge` is only on the network `internal` (`internal: true`), so user code cannot reach the
+  internet. `db` is on `internal` and on the default network.
+- `judge` has a read-only root filesystem, a 256 MB `/tmp`, `mem_limit: 1g`, `pids_limit: 256` and
+  `init: true` (reaps leftover processes). Limits per run are set inside the judge (§7.5).
+- `judge` mounts the testcases read-only and has no fixed container name, so it can be scaled.
 
-  judge:
-    build: ./judge
-    env_file: .env
-    volumes: ["problems:/data/problems:ro"]
-    depends_on: { backend: { condition: service_started } }   # backend runs migrations
-    networks: [internal]
-    # resource caps for the whole worker; per-run limits are set inside the judge
-    mem_limit: 1g
-    pids_limit: 256
-
-  frontend:
-    build: ./frontend
-    env_file: .env
-    ports: ["5173:5173"]
-
-volumes:
-  pgdata:
-  problems:
-
-networks:
-  internal:
-    internal: true   # judge cannot reach the internet
-```
-
-(`db` must also join `internal` plus the default network; A finalizes this on Day 0.)
-
-**Who runs migrations:** the `backend` container runs `alembic upgrade head` on startup, then the
-seed script if `SEED_ON_START=true`. The judge
-**never** creates or alters tables. If the judge starts before the tables exist, it retries.
+**Who runs migrations:** the `backend` container runs `alembic upgrade head` on startup, then deletes
+test runs older than 24 h, then, if `SEED_ON_START=true`, runs the demo seed and loads the problem
+library. The judge **never** creates or alters tables. If it starts before the tables exist, it retries.
 
 ---
 
@@ -205,6 +190,10 @@ Owned by **A**. Only A writes Alembic migrations. B reads/writes the columns lis
 
 ### 4.2 Schema
 
+The MVP tables, with the columns that features added later (marked F…). The other tables —
+`test_runs`, `contest_participants`, `plagiarism_jobs`, `plagiarism_pairs`, `announcements`,
+`roadmaps` — are in [FEATURES.md §3](FEATURES.md).
+
 ```sql
 CREATE TABLE users (
   id            BIGSERIAL PRIMARY KEY,
@@ -212,6 +201,8 @@ CREATE TABLE users (
   password_hash TEXT NOT NULL,
   full_name     TEXT NOT NULL,
   role          TEXT NOT NULL CHECK (role IN ('student','admin')),
+  email         TEXT,                        -- F23, null for accounts made by a teacher
+  email_key     TEXT UNIQUE,                 -- F23, the same for every spelling of one mailbox
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -223,6 +214,7 @@ CREATE TABLE contests (
   start_time  TIMESTAMPTZ,
   end_time    TIMESTAMPTZ,
   is_public   BOOLEAN NOT NULL DEFAULT true,
+  show_leaderboard BOOLEAN NOT NULL DEFAULT true,   -- F1
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -234,6 +226,12 @@ CREATE TABLE problems (
   level           TEXT NOT NULL CHECK (level IN ('easy','medium','hard')),
   time_limit_ms   INT  NOT NULL DEFAULT 1000,
   memory_limit_mb INT  NOT NULL DEFAULT 256,
+  checker_type    TEXT NOT NULL DEFAULT 'exact' CHECK (checker_type IN ('exact','float','custom')), -- F9
+  float_epsilon   DOUBLE PRECISION NOT NULL DEFAULT 1e-6,   -- F9
+  tags            TEXT[]  NOT NULL DEFAULT '{}',            -- F17
+  is_practice     BOOLEAN NOT NULL DEFAULT false,           -- F17
+  title_vi        TEXT NOT NULL DEFAULT '',                 -- F21, '' = not translated
+  statement_vi_md TEXT NOT NULL DEFAULT '',                 -- F21
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -260,7 +258,7 @@ CREATE TABLE submissions (
   user_id        BIGINT NOT NULL REFERENCES users(id),
   contest_id     BIGINT NOT NULL REFERENCES contests(id),
   problem_id     BIGINT NOT NULL REFERENCES problems(id),
-  language       TEXT   NOT NULL CHECK (language IN ('cpp17','python3')),
+  language       TEXT   NOT NULL CHECK (language IN ('cpp17','python3','c11','java17')),
   source_code    TEXT   NOT NULL,
   max_points     INT    NOT NULL,            -- snapshot at submit time
   status         TEXT   NOT NULL DEFAULT 'PENDING'
@@ -277,6 +275,7 @@ CREATE TABLE submissions (
 );
 CREATE INDEX ix_submissions_pending ON submissions (id) WHERE status = 'PENDING';
 CREATE INDEX ix_submissions_user_contest_problem ON submissions (user_id, contest_id, problem_id);
+CREATE INDEX ix_submissions_contest_problem ON submissions (contest_id, problem_id);
 
 CREATE TABLE submission_results (
   submission_id BIGINT NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
@@ -284,11 +283,14 @@ CREATE TABLE submission_results (
   verdict       TEXT   NOT NULL CHECK (verdict IN ('AC','WA','TLE','MLE','RE')),
   time_ms       INT    NOT NULL,
   memory_kb     INT    NOT NULL,
+  output_preview TEXT,                       -- F10, only for sample tests
   PRIMARY KEY (submission_id, testcase_id)
 );
 ```
 
 ### 4.3 Column ownership (who writes what)
+
+Tables added by features: see [FEATURES.md §3](FEATURES.md).
 
 | Table / column | Written by | Read by |
 |---|---|---|
@@ -320,15 +322,19 @@ touch other tables. Following this means the two can't overwrite each other's da
   if any pair is missing, a name doesn't match `^\d+\.(in|out)$`, or a path contains `/`, `\`, or `..`.
 - Replacing testcases = delete the problem's folder + rows, then write the new ones, all in one transaction.
 - Seed problems live in `data/seed/problems/<problem_code>/` in git (`problem.yaml`,
-  `statement.md`, `tests/`, `solutions/`); A's seed script copies the tests into
+  `statement.md`, `statement.vi.md`, `tests/`, `solutions/`); the seed script copies the tests into
   `PROBLEMS_DIR/<problem_id>/tests/`. Format: [WEEK2_PLAN.md §2.3](WEEK2_PLAN.md).
+- Library problems (F21) in `data/library/problems/<problem_code>/` have the same files, except that
+  the tests are one `tests.zip` in the upload format above. How to add one: [README](../README.md).
+- A custom checker (F9) is `<problem_id>/checker.cpp`, next to `tests/`.
 
 ---
 
 ## 6. REST API spec
 
 Owned by **A** (implementation) and **C** (consumer). C's `src/api/types.ts` and A's response
-models must match this section **field for field**.
+models must match this section **field for field**. The endpoints of the features (runs,
+leaderboard, practice, roadmap, history, users…) are in [FEATURES.md](FEATURES.md).
 
 ### 6.1 General conventions
 
@@ -339,9 +345,9 @@ models must match this section **field for field**.
 | Field names | `snake_case` everywhere (frontend uses the same names, no camelCase conversion) |
 | IDs | integers |
 | Timestamps | ISO 8601 UTC strings, e.g. `"2026-11-20T09:49:00Z"` |
-| Auth | `Authorization: Bearer <token>` on every endpoint except `/auth/login` |
-| Pagination | query `page` (starts at **1**), `size` (default 5, max 100) |
-| Enum values | `level`: `easy/medium/hard`; `language`: `cpp17/python3/c11/java17` (c11, java17 from F4); `status`: as in §7.2 |
+| Auth | `Authorization: Bearer <token>` on every endpoint except `/auth/login`, `/auth/register` and `/health` |
+| Pagination | query `page` (starts at **1**), `size` (max 100; the default is 5, 10, 20 or 50 depending on the list) |
+| Enum values | `level`: `easy/medium/hard`; `language`: `cpp17/python3/c11/java17`; `status`: as in §7.2 |
 
 **Paginated response envelope**
 
@@ -361,11 +367,17 @@ models must match this section **field for field**.
 | 401 | `UNAUTHORIZED` | Missing/expired token → frontend redirects to login |
 | 403 | `FORBIDDEN` | Logged in but not allowed |
 | 404 | `NOT_FOUND` | — |
-| 409 | `CONFLICT` | Duplicate username/code |
+| 405 | `METHOD_NOT_ALLOWED` | Wrong HTTP method for this path |
+| 409 | `CONFLICT` | Duplicate code, or something already attached |
 | 413 | `SOURCE_TOO_LARGE` | Source > `MAX_SOURCE_BYTES` |
-| 413 | `FILE_TOO_LARGE` | Testcase zip upload > 10 MB |
-| 429 | `RATE_LIMITED` | Submitted again within `SUBMIT_COOLDOWN_SECONDS` |
+| 413 | `FILE_TOO_LARGE` | Testcase zip > 10 MB, user CSV > 1 MB, checker > 256 KB |
+| 429 | `RATE_LIMITED` | Submitted or ran code again too soon; the message has the seconds left |
 | 500 | `INTERNAL_ERROR` | Never leak stack traces |
+| 503 | `STORAGE_ERROR` | The server couldn't write a file |
+
+Features add `CONTEST_NOT_STARTED`, `CONTEST_ENDED`, `LEADERBOARD_HIDDEN` (403),
+`INPUT_TOO_LARGE` (413), `EMAIL_INVALID` (400), `EMAIL_TAKEN` and `USERNAME_TAKEN` (409): see
+[FEATURES.md §3](FEATURES.md).
 
 ### 6.2 Endpoints with exact shapes
 
@@ -380,6 +392,8 @@ models must match this section **field for field**.
 }
 ```
 
+`POST /api/auth/register` answers with the same shape (F23, [FEATURES.md §4b](FEATURES.md)).
+
 #### `GET /api/auth/me`
 ```json
 { "id": 2, "username": "student1", "full_name": "Nguyen Van A", "role": "student" }
@@ -392,7 +406,7 @@ models must match this section **field for field**.
     {
       "id": 1, "code": "project120261", "title": "Project 1 - 2026.1",
       "start_time": "2026-09-01T00:00:00Z", "end_time": "2027-01-15T00:00:00Z",
-      "problem_count": 53
+      "problem_count": 53, "status": "running", "server_time": "2026-11-20T09:49:00Z"
     }
   ],
   "page": 1, "size": 5, "total": 1
@@ -404,25 +418,31 @@ models must match this section **field for field**.
 {
   "id": 1, "code": "project120261", "title": "Project 1 - 2026.1",
   "description": "Weekly exercises", "start_time": "2026-09-01T00:00:00Z",
-  "end_time": "2027-01-15T00:00:00Z"
+  "end_time": "2027-01-15T00:00:00Z",
+  "status": "running", "server_time": "2026-11-20T09:49:00Z", "show_leaderboard": true
 }
 ```
+`status` is `upcoming`, `running` or `ended` (F3).
 
 #### `GET /api/contests/{contest_id}/problems?search=&page=1&size=5`
-`search` matches title or code, case-insensitive. Sorted by `order_index`. Totals are over
+`search` matches title (both languages) or code, case-insensitive. Sorted by `order_index`. Totals are over
 **all** problems of the contest, not just the current page.
 ```json
 {
   "items": [
     {
-      "id": 11, "code": "P_ADD_SUB_MUL_DIV",
+      "id": 11, "position": 1, "code": "P_ADD_SUB_MUL_DIV",
       "title": "Week 1 - Add Subtract Multiplication Division of A and B",
-      "level": "easy", "max_points": 100, "points_earned": 100, "is_complete": true
+      "title_vi": "Tuần 1 - Cộng, trừ, nhân, chia A và B",
+      "level": "easy", "max_points": 100, "points_earned": 100, "is_complete": true,
+      "solved_count": 41, "attempted_count": 52
     },
     {
-      "id": 15, "code": "P_HHMMSS_TO_SECONDS",
+      "id": 15, "position": 2, "code": "P_HHMMSS_TO_SECONDS",
       "title": "Week 1 - Convert hh:mm:ss to seconds",
-      "level": "easy", "max_points": 140, "points_earned": 0, "is_complete": false
+      "title_vi": "Tuần 1 - Đổi hh:mm:ss ra giây",
+      "level": "easy", "max_points": 140, "points_earned": 0, "is_complete": false,
+      "solved_count": 38, "attempted_count": 45
     }
   ],
   "page": 1, "size": 5, "total": 53,
@@ -431,18 +451,22 @@ models must match this section **field for field**.
 }
 ```
 `points_earned` = `MAX(score)` over the user's submissions for that problem in that contest
-(0 if none). `is_complete` = `points_earned == max_points`.
+(0 if none). `is_complete` = `points_earned == max_points`. `position` = place in the whole contest,
+starting at 1, whatever the search. `title_vi` is `""` when there is no translation.
 
 #### `GET /api/contests/{contest_id}/problems/{problem_id}`
 ```json
 {
-  "id": 11, "code": "P_ADD_SUB_MUL_DIV",
+  "id": 11, "position": 1, "code": "P_ADD_SUB_MUL_DIV",
   "title": "Week 1 - Add Subtract Multiplication Division of A and B",
+  "title_vi": "Tuần 1 - Cộng, trừ, nhân, chia A và B",
   "statement_md": "Given two integers **a** and **b** ...",
+  "statement_vi_md": "Cho hai số nguyên **a** và **b** ...",
   "level": "easy", "time_limit_ms": 1000, "memory_limit_mb": 256,
   "max_points": 100, "points_earned": 100,
   "samples": [ { "input": "3 5\n", "output": "8\n-2\n15\n0\n" } ],
-  "languages": ["cpp17", "python3"]
+  "languages": ["cpp17", "python3", "c11", "java17"],
+  "checker_type": "exact", "float_epsilon": 1e-06
 }
 ```
 
@@ -461,6 +485,7 @@ Current user's submissions, newest first. Admins can add `user_id=`.
   "items": [
     {
       "id": 1234, "problem_id": 11, "problem_title": "Week 1 - Add Subtract ...",
+      "problem_title_vi": "Tuần 1 - Cộng, trừ, ...",
       "language": "cpp17", "status": "AC", "score": 100, "max_points": 100,
       "tests_passed": 10, "tests_total": 10, "time_ms": 12, "memory_kb": 3420,
       "created_at": "2026-11-20T09:40:00Z"
@@ -475,48 +500,57 @@ Owner or admin only (others get 404, so they can't learn that it exists).
 ```json
 {
   "id": 1234, "contest_id": 1, "problem_id": 11, "problem_title": "Week 1 - Add Subtract ...",
+  "problem_title_vi": "Tuần 1 - Cộng, trừ, ...",
+  "username": "student1", "full_name": "Nguyen Van A",
   "language": "cpp17", "source_code": "#include ...",
   "status": "PARTIAL", "score": 70, "max_points": 100,
   "tests_passed": 7, "tests_total": 10, "time_ms": 1000, "memory_kb": 3420,
   "compile_output": null,
   "created_at": "2026-11-20T09:40:00Z", "judged_at": "2026-11-20T09:40:03Z",
   "results": [
-    { "order_index": 1, "verdict": "AC",  "time_ms": 3,    "memory_kb": 3300 },
-    { "order_index": 8, "verdict": "TLE", "time_ms": 1000, "memory_kb": 3420 }
+    { "order_index": 1, "verdict": "AC",  "time_ms": 3,    "memory_kb": 3300, "is_sample": true,
+      "sample": { "input": "3 5\n", "expected": "8\n-2\n15\n0\n", "output": "8\n-2\n15\n0\n" } },
+    { "order_index": 8, "verdict": "TLE", "time_ms": 1000, "memory_kb": 3420, "is_sample": false,
+      "sample": null }
   ]
 }
 ```
-While `PENDING`/`JUDGING`: `score` 0, `results` `[]`, `judged_at` `null`.
+While `PENDING`/`JUDGING`: `score` 0, `results` `[]`, `judged_at` `null`. `sample` is `null` for hidden tests (F10).
 
 #### Admin endpoints (role `admin`, otherwise 403)
 
 | Method & path | Request | Response |
 |---|---|---|
-| `POST /api/admin/contests` | `{code, title, description, start_time, end_time, is_public}` | 201 contest object |
-| `POST /api/admin/problems` | `{code, title, statement_md, level, time_limit_ms, memory_limit_mb}` | 201 problem object |
+| `POST /api/admin/contests` | contest object without `id` | 201 contest object |
+| `POST /api/admin/problems` | problem object without `id` | 201 problem object |
 | `POST /api/admin/problems/{id}/testcases` | multipart `file` (zip), optional form field `sample_count` (first N are samples) | 201 `{ "testcase_count": 10 }` |
 | `POST /api/admin/contests/{id}/problems` | `{problem_id, max_points, order_index}` | 201 `{contest_id, problem_id, max_points, order_index}` |
 
-- Contest object: `{id, code, title, description, start_time, end_time, is_public}`.
-  Problem object: `{id, code, title, statement_md, level, time_limit_ms, memory_limit_mb}`.
+- Contest object: `{id, code, title, description, start_time, end_time, is_public, show_leaderboard}`.
+  Problem object: `{id, code, title, title_vi, statement_md, statement_vi_md, level, time_limit_ms,
+  memory_limit_mb, checker_type, float_epsilon, tags, is_practice}`.
 - `code`: 1–50 chars of `A-Z a-z 0-9 _ -`; duplicate → 409. `title`: 1–200 chars, not blank.
   `end_time` must be after `start_time`; times without a zone are taken as UTC.
 - Optional with defaults: `description` `""`, `is_public` `true`, `start_time`/`end_time` `null`,
-  `time_limit_ms` 1000 (100–10000), `memory_limit_mb` 256 (16–1024).
+  `show_leaderboard` `true`, `time_limit_ms` 1000 (100–10000), `memory_limit_mb` 256 (16–1024),
+  `checker_type` `"exact"`, `float_epsilon` 1e-6, `title_vi` and `statement_vi_md` `""`, `tags` `[]`,
+  `is_practice` `false`.
 - Attach: `max_points` 1–10000, `order_index` ≥ 0; unknown contest/problem → 404; already attached → 409.
 - Testcase zip: rules in §5, max 500 tests, 50 MB unzipped, 10 MB upload (413 `FILE_TOO_LARGE`); disk error → 503 `STORAGE_ERROR`.
   Any broken rule → 400 with the reason, and the existing testcases are kept. A good upload
   **replaces** all testcases of the problem (old per-test results of past submissions are deleted with them).
 
-Endpoints and fields added later (F1–F18, admin reading) are in [FEATURES.md §4b](FEATURES.md).
+All other endpoints (editing, reading for the admin pages, users, F1–F23) are in
+[FEATURES.md §4 and §4b](FEATURES.md).
 
 ### 6.3 Keeping both sides in sync
 
-- FastAPI generates `http://localhost:8000/openapi.json`. Once A's endpoints exist, C
-  generates TypeScript types from it (`npx openapi-typescript http://localhost:8000/openapi.json -o src/api/schema.ts`)
-  and CI checks the generated file is up to date (§10).
-- Until then, C writes `src/api/types.ts` by hand from §6.2, and A's Pydantic models are written
-  from the same section.
+- A's Pydantic models (`backend/app/schemas/`) and C's `frontend/src/api/types.ts` are both written by
+  hand from this file. Whoever changes a field changes both and this section in the same PR.
+- FastAPI serves the actual API at `http://localhost:8000/docs` and `/openapi.json`; compare with it
+  when in doubt.
+- The browser tests in CI run the real frontend against the real API, so a mismatch in the main flows
+  makes them fail.
 
 ---
 
@@ -539,7 +573,9 @@ WHERE id = (
 RETURNING id, problem_id, language, source_code, max_points;
 ```
 
-- Poll every `JUDGE_POLL_INTERVAL_MS` when the queue is empty.
+- Custom runs (F2) and plagiarism jobs (F11) have their own queues, claimed the same way. Order:
+  `test_runs` → `submissions` → `plagiarism_jobs`.
+- Poll every `JUDGE_POLL_INTERVAL_MS` when all queues are empty.
 - **Stuck job recovery:** at startup and every minute, the judge resets jobs that have been
   `JUDGING` longer than `JUDGE_STALE_AFTER_SECONDS` back to `PENDING` (handles a crashed worker).
 - All results for a submission (`submission_results` rows + the `submissions` update) are written
@@ -547,11 +583,14 @@ RETURNING id, problem_id, language, source_code, max_points;
 
 ### 7.2 Verdict and score rules
 
-Per test: `AC`, `WA`, `TLE`, `MLE`, `RE`.
+Per test: `AC`, `WA`, `TLE`, `MLE`, `RE`, checked in the order TLE → MLE → RE → output. Too much output
+is `WA`.
 
 Final `status`:
-1. Compile failed → `CE`, `score = 0`, `compile_output` = compiler stderr (cut to 10 KB).
-2. Problem has 0 testcases or the judge crashes → `SE`, `score = 0`.
+1. Compile failed or timed out → `CE`, `score = 0`, `compile_output` = compiler messages (cut to
+   10 KB). A Python syntax error is `CE` too.
+2. Problem has 0 testcases, a test file or the checker is missing or broken, or the judge crashes →
+   `SE`, `score = 0`.
 3. All tests `AC` → `AC`.
 4. ≥ 1 test `AC` → `PARTIAL`.
 5. Otherwise → the verdict of the **first** failed test (`WA`/`TLE`/`MLE`/`RE`).
@@ -566,6 +605,9 @@ Final `status`:
 Compare after: converting `\r\n` → `\n`, removing trailing spaces/tabs on each line, and removing
 trailing empty lines. Everything else must match exactly.
 
+This is `checker_type` `exact`. `float` (numbers within a tolerance) and `custom` (a testlib checker):
+[FEATURES.md F9](FEATURES.md).
+
 ### 7.4 Languages (`judge/languages.yaml`)
 
 ```yaml
@@ -573,14 +615,35 @@ cpp17:
   source_file: main.cpp
   compile: ["g++", "-O2", "-std=c++17", "-pipe", "-o", "main", "main.cpp"]
   run: ["./main"]
+  time_multiplier: 1.0
 python3:
   source_file: main.py
-  compile: null
+  compile: ["python3", "-m", "py_compile", "main.py"]   # syntax check only
   run: ["python3", "main.py"]
+  time_multiplier: 1.0
 ```
 
-To add a language: B adds it here **and** A adds it to the `CHECK` constraint + the API
-`languages` list.
+`c11` and `java17` are in [FEATURES.md F4](FEATURES.md). The limit of a test is
+`time_limit_ms × time_multiplier`.
+
+To add a language: B adds it here with samples for every verdict; A adds it to `LANGUAGES` in
+`backend/app/constants.py` and writes a migration for the `CHECK` constraints; C adds its label, editor
+mode and starter code in `frontend/src/lib/languages.ts`.
+
+### 7.5 Sandbox and limits per run (`judge/judge/sandbox.py`)
+
+| What | Rule |
+|---|---|
+| Time | CPU time counts. A program is also stopped 0.5 s after the limit on the clock, so sleeping is `TLE`. |
+| Memory | Peak memory against `memory_limit_mb`. The address space is capped 64 MB higher (Java uses `-Xmx`). |
+| Output | Cut at `JUDGE_MAX_OUTPUT_BYTES`. |
+| Processes, files | At most 64 processes and 256 open files; no core dumps. |
+| User | Each worker runs submissions as its own unprivileged uid. That user can't read the testcase files, the worker's environment or its database connection. |
+| Network | None (§3.4). |
+| Clean-up | Every job has its own temporary folder; all its processes are killed at the end. |
+
+`test_security.py` and `test_samples.py` in `judge/tests/` attack these rules; `verify_stack.py` checks
+the network.
 
 ---
 
@@ -591,11 +654,12 @@ To add a language: B adds it here **and** A adds it to the `CHECK` constraint + 
 | Language | Python 3.12 | Python 3.12 | TypeScript (strict) |
 | Format | `ruff format` | `ruff format` | `prettier` |
 | Lint | `ruff check` | `ruff check` | `eslint` |
-| Test | `pytest` | `pytest` | `vitest` (+ Playwright for the final E2E test) |
-| Deps | `pyproject.toml` (uv or pip) | `pyproject.toml` | `package.json` + lockfile committed |
+| Test | `pytest` | `pytest` | `vitest`, Playwright for the E2E tests |
+| Deps | `uv`: `pyproject.toml` + `uv.lock` | `uv`: `pyproject.toml` + `uv.lock` | `npm`: `package.json` + `package-lock.json` |
 
 Everyone: no secrets in code, no `print`/`console.log` left in merged code (use a logger), and
-user-facing error messages in English for now.
+error messages of the API in English. The frontend shows every text in English and Vietnamese
+(`src/i18n`), including known API error codes.
 
 ---
 
@@ -605,7 +669,7 @@ user-facing error messages in English for now.
 |---|---|---|
 | **A** | Judge | Seed data includes some already-judged submissions (AC, PARTIAL, CE…) so scoring and the submissions list can be tested. Optional `backend/scripts/fake_judge.py` marks every PENDING as AC for demos. |
 | **B** | Backend | Uses the DB directly: run `docker compose up db backend` (for migrations) or a test DB, then insert `PENDING` rows with SQL. Test programs live in `judge/samples/`. |
-| **C** | Backend | `VITE_USE_MOCKS=true` uses MSW (Mock Service Worker) handlers in `src/mocks/` that return the **exact JSON from §6.2**. The mock submission goes PENDING → JUDGING → AC over 3 polls. Turning off mocks = changing one env var. |
+| **C** | Backend | `VITE_USE_MOCKS=true` uses MSW (Mock Service Worker) handlers in `src/mocks/` that return the **exact JSON from §6.2** (student pages only). The mock submission goes PENDING → JUDGING → AC over 3 polls. Turning off mocks = changing one env var. |
 
 Because every mock is copied from §6.2, switching to the real backend should not need code changes.
 
@@ -645,22 +709,26 @@ Conventional commits: `feat(backend): add login endpoint`, `fix(judge): detect M
 
 ### 10.4 CI (`.github/workflows/ci.yml`)
 
-Jobs run only when their folder changes (`paths:` filter), plus the integration job on every PR:
+Every job runs on each pull request and each push to `main`; `compose` starts when the other three
+have passed. The whole run takes about 17 minutes, most of it the reference solutions of the library.
 
 | Job | Runs |
 |---|---|
-| `backend` | `ruff check`, `pytest` against a Postgres service container |
-| `judge` | `ruff check`, `pytest` (includes the verdict sample suite) — must run on Linux |
+| `backend` | `ruff check`, `ruff format --check`, `pytest` against a Postgres service container, coverage at least 80% |
+| `judge` | `ruff`, then `pytest` inside the judge image: verdict samples, sandbox attacks, DB, and every reference solution of `data/seed` and `data/library` within its limits |
 | `frontend` | `npm ci`, `prettier --check`, `eslint`, `vitest`, `npm run build` (runs `tsc` first) |
-| `compose` (integration) | `docker compose up -d --build --wait`, run `python3 scripts/smoke_test.py` and the Playwright browser tests, then `docker compose down -v` |
+| `compose` (integration) | the whole stack with 3 judges: `scripts/smoke_test.py`, the Playwright browser tests, the production frontend image, and `judge/scripts/verify_stack.py` (security, features, 30 submissions at once) |
 
-`scripts/smoke_test.py` (written by A in week 2, standard library only so it also runs on Windows):
+`scripts/smoke_test.py` (standard library only so it also runs on Windows):
 log in as a seed student → submit the A+B solution → poll until final → assert `AC` and
 `points_earned == max_points` in the problems list. Steps: [WEEK2_PLAN.md §6](WEEK2_PLAN.md).
 
 ---
 
 ## 11. Schedule & integration milestones
+
+The plan from week 1. On 31/12/2026 everything in M1–M6 is built, and of the stretch features only F19
+is not ([FEATURES.md](FEATURES.md)).
 
 | When | Milestone | Who | Exit criteria |
 |---|---|---|---|
@@ -679,27 +747,31 @@ together, test the full flow, and file bugs as GitHub issues labeled `backend`/`
 
 ## 12. Final end-to-end acceptance checklist
 
-Run on a **fresh clone** with `cp .env.example .env && docker compose up --build`:
+What the MVP must do, and what checks it. The tests run in CI (§10.4). Before a demo, go through the
+"by hand" items on a **fresh clone** with `cp .env.example .env && docker compose up --build`.
 
-- [ ] Wrong password shows an error; correct login goes to the contest list
-- [ ] Contest page shows "Points earned: X / Max points: Y" and the problem table with colored levels
-- [ ] Search filters problems; pagination and rows-per-page work; URL keeps `?search=&page=`
-- [ ] Problem page shows statement, limits, samples; editor switches between C++ and Python
-- [ ] Submissions get each verdict correctly: AC, WA, TLE, MLE, RE, CE, PARTIAL
-- [ ] PARTIAL score = floor(max × passed / total); the problem shows the **best** score
-- [ ] ✓ appears only when points earned = max points
-- [ ] Submissions tab lists newest first; a click opens the details with per-test results / compile error
-- [ ] A student cannot open another student's submission (404)
-- [ ] A student gets 403 on `/api/admin/*`
-- [ ] Submitting twice within 5 s → "please wait" message (429)
-- [ ] User code cannot reach the internet (`curl`/socket test in a submission fails)
-- [ ] An infinite loop / fork bomb does not freeze the judge; the next submission is still judged
-- [ ] Admin creates a problem, uploads a zip of testcases, adds it to a contest → students see it and can solve it
-- [ ] Killing the judge container during judging → after restart, the submission is judged again (stale recovery)
+| Must work | Checked by |
+|---|---|
+| Wrong password shows an error; correct login goes to the home page, or to the page that asked for it | `test_auth.py`, `pages.test.tsx` |
+| Contest page shows "Points earned: X / Max points: Y" and the problem table with coloured levels | `test_problems.py`; the look by hand |
+| Search filters problems; pagination and rows-per-page work | `test_problems.py`, `pages.test.tsx` |
+| The URL keeps `?search=&page=&size=` | by hand |
+| Problem page shows statement, limits and samples; the editor offers all four languages | `test_problems.py`; the editor by hand |
+| Submissions get each verdict correctly: AC, WA, TLE, MLE, RE, CE, PARTIAL | `judge/tests/test_samples.py` |
+| PARTIAL score = floor(max × passed / total); the problem shows the **best** score | `test_verdict_rules.py`, `test_problems.py` |
+| ✓ appears only when points earned = max points | `test_problems.py` |
+| Submissions tab lists newest first; details show per-test results or the compile error | `test_submissions.py`, `feedback.spec.ts` |
+| A student cannot open another student's submission (404) | `test_submissions.py` |
+| A student gets 403 on `/api/admin/*` | `test_admin.py` |
+| Submitting twice within 5 s → "please wait" (429) | `test_submissions.py`, `pages.test.tsx` |
+| User code cannot reach the internet | `verify_stack.py` |
+| An infinite loop or fork bomb does not freeze the judge; the next submission is still judged | `test_security.py`, `verify_stack.py` |
+| Admin creates a problem, uploads tests, adds it to a contest → students see it and can solve it | `admin.spec.ts` |
+| Killing the judge while it works → after a restart the submission is judged again | `judge/tests/test_db.py` (stale jobs); the restart by hand |
 
 ---
 
-## 13. Day-0 checklist (do this together, ~1 hour)
+## 13. Day-0 checklist (done in week 1)
 
 1. **A**: create the skeleton (§2), `docker-compose.yml` (§3.4), `.env.example` (§3.2), `.gitignore`,
    backend stub with `/api/health`, push to `main`.

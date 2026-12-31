@@ -3,6 +3,21 @@
 A small online judge like HUSTack: students open a contest, see a list of problems with points,
 submit code, and get a verdict and score. Build this first, then add features.
 
+> **This is the plan from week 1, kept as a record.** The MVP and the features after it are built, so
+> some choices below have changed. What the system does today:
+> [MASTER_PLAN.md](MASTER_PLAN.md) (tables, API, judge) and [FEATURES.md](FEATURES.md). The main
+> differences:
+>
+> | Planned here | Today |
+> |---|---|
+> | Only C++17 and Python 3 | Also C11 and Java 17 (F4) |
+> | Leaderboard, contest times, live updates, plagiarism check, special checkers, ENG/VI "later" | Built (F1, F3, F18, F11, F9, F14) |
+> | Accounts only from the teacher | Also sign-up with an email (F23) |
+> | Problems only inside contests | Also practice and a roadmap of 531 problems (F17, F21) |
+> | Frontend polls for the verdict | Live events; polling is the fallback (F18) |
+> | Python syntax errors are found at run time | They are `CE` |
+> | `isolate` or `nsjail` for the sandbox | Separate uid, limits, no network, read-only root (MASTER_PLAN §7.5) |
+
 ---
 
 ## 1. MVP scope
@@ -266,7 +281,7 @@ Project1-OnlineJudge/
 
 ## 8. Team rules
 
-- One branch per feature (`feat/backend-auth`, `feat/judge-limits`, `feat/fe-problem-page`),
+- One branch per feature (`backend/auth`, `judge/limits`, `frontend/problem-page`),
   merge into `main` through a PR once CI passes (no review needed).
 - Changing the schema or the API? Update `docs/` in the **same PR** and tell the others.
 - Keep secrets (DB password, JWT secret) in `.env`. Commit only `.env.example`.
@@ -274,5 +289,4 @@ Project1-OnlineJudge/
 
 ## 9. After the MVP
 
-See [FEATURES.md](FEATURES.md): 16 features planned for weeks 4–5, with owners and DB/API changes, and
-4 stretch features for week 6.
+See [FEATURES.md](FEATURES.md): F1–F23 with owners and DB/API specs. All are built except F19.

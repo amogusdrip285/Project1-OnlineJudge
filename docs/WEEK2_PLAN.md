@@ -1,5 +1,12 @@
 # Week 2 Plan — Walking Skeleton (M2)
 
+> **A record of week 2, not the current state.** Where things work differently now, follow
+> [MASTER_PLAN.md](MASTER_PLAN.md). Still used today: the seed problem format (§2.3), the submit
+> rules (§2.2) and the smoke test steps (§6). Changed since then: the frontend image uses Node 24 and
+> has a `prod` target (D8), Python syntax errors are `CE` (§3.3), user code runs as a separate uid that
+> can't read the testcases (§10), the clock limit is the time limit + 0.5 s (§3.3), and a visitor's
+> `/` is a front page with sign-up (D10).
+
 **Dates:** Tue 24/11/2026 → Sun 29/11/2026 (integration session **Sat 28/11**, Sunday is buffer).
 **Goal (M2, [MASTER_PLAN §11](MASTER_PLAN.md)):** on `main`, with mocks **off**, a real student can
 log in → open contest `project120261` → open the A+B problem → submit C++ → the real judge returns
@@ -129,8 +136,8 @@ Folder per problem:
 
 ```
 data/seed/problems/P_ADD_SUB_MUL_DIV/
-├── problem.yaml        # code, title, level, time_limit_ms, memory_limit_mb, max_points, order_index, sample_count
-├── statement.md
+├── problem.yaml        # code, title, title_vi, level, time_limit_ms, memory_limit_mb, max_points, order_index, sample_count, tags, is_practice
+├── statement.md        # and statement.vi.md
 ├── tests/1.in 1.out 2.in 2.out ...     # LF line endings (.gitattributes: data/seed/** text eol=lf)
 └── solutions/
     ├── ac.cpp  ac.py                   # must get AC — used by the smoke test and by B

@@ -5,7 +5,11 @@ skeleton (`docker-compose.yml`, `.env.example`, CI). B (judge) and C (frontend) 
 so **your first priority is always to unblock them**: tables for B, real endpoints for C.
 
 Specs you implement: [MASTER_PLAN.md](MASTER_PLAN.md) §3 (config), §4 (DB), §5 (testcase files),
-§6 (API). Features: [FEATURES.md](FEATURES.md) (F1, F3, F5–F8, F12, F13 + small parts of others).
+§6 (API). Features: [FEATURES.md](FEATURES.md) (F1, F3, F5–F8, F12, F13, F17, F18, F21–F23 + small
+parts of others).
+
+**State (31/12/2026):** everything here is built. §1, §2, §4 and §5 describe the backend as it is now;
+§3 is the plan it was built by.
 
 ---
 
@@ -20,6 +24,7 @@ Specs you implement: [MASTER_PLAN.md](MASTER_PLAN.md) §3 (config), §4 (DB), §
 | Passwords | `bcrypt` | Never store or log plain passwords |
 | Tokens | `PyJWT`, HS256 | Payload: `{"sub": user_id, "role": ..., "exp": ...}` |
 | Uploads | `python-multipart` | Zip testcases, CSV import, checker upload |
+| Problem files | `pyyaml` | `problem.yaml` and `roadmap.yaml` of the seed and the library |
 | Deps | `uv` + `uv.lock` | `uv sync`, `uv run pytest` |
 | Lint/format | `ruff` | `uv run ruff check . && uv run ruff format .` |
 | Tests | `pytest` + FastAPI `TestClient` | DB tests use a real Postgres (compose `db` or CI service) |
@@ -31,30 +36,35 @@ Specs you implement: [MASTER_PLAN.md](MASTER_PLAN.md) §3 (config), §4 (DB), §
 ```
 backend/
 ├── Dockerfile
-├── entrypoint.sh              # alembic upgrade head → uvicorn
+├── entrypoint.sh              # migrations → old test runs deleted → demo data → uvicorn
 ├── pyproject.toml / uv.lock
 ├── alembic.ini
 ├── alembic/
 │   ├── env.py
 │   └── versions/
 │       ├── 0001_initial_schema.py      # MVP schema (MASTER_PLAN §4.2)
-│       └── f01_..., f02_...            # one migration per feature (FEATURES §3)
+│       └── f01_..., f02_... f23_...    # one migration per feature (FEATURES §3)
 ├── app/
 │   ├── main.py                # create_app(): routers, CORS, error handlers
 │   ├── config.py              # Settings (env vars)
+│   ├── constants.py           # languages, statuses, roles: one source of truth
 │   ├── db.py                  # engine, SessionLocal, get_db()
 │   ├── errors.py              # AppError + handlers → {"error": {code, message}}
 │   ├── security.py            # hash/verify password, create/decode JWT
-│   ├── deps.py                # get_current_user, require_admin
-│   ├── pagination.py          # Page params + envelope helper
+│   ├── emails.py              # is an address valid, do two share a mailbox (F23)
+│   ├── deps.py                # current user, require_admin
+│   ├── pagination.py, params.py   # page/size and id parameters shared by the endpoints
 │   ├── models/                # SQLAlchemy models (1 file per area)
 │   ├── schemas/               # Pydantic request/response models (match §6.2 exactly)
-│   ├── routers/               # health, auth, contests, problems, submissions, admin/*
-│   └── services/              # business logic: scoring, testcase_storage, submissions, ...
+│   ├── routers/               # auth, contests, runs, practice, roadmap, users, admin, admin_read, admin_tools, admin_users
+│   └── services/              # business logic: scoring, submissions, leaderboard, roadmap, registration, ...
 ├── scripts/
 │   ├── seed.py                # demo users, contest, problems, testcases
-│   └── fake_judge.py          # marks PENDING → AC (for C and demos before the judge is ready)
-└── tests/
+│   ├── load_library.py        # roadmap and its problems (F21); also for a real class
+│   ├── create_admin.py        # first admin, or a new password for anyone
+│   ├── cleanup_test_runs.py   # test runs older than 24 h (F2)
+│   └── fake_judge.py          # marks PENDING → AC while the judge is stopped
+└── tests/                     # test_fNN_*.py per feature, the rest per area
 ```
 
 **Rule:** routers stay thin (parse → call service → return schema). SQL and rules live in
@@ -62,7 +72,7 @@ backend/
 
 ---
 
-## 3. Week-by-week
+## 3. Week-by-week (the plan)
 
 ### Week 1 — Skeleton, schema, auth (unblock B and C)
 
@@ -120,18 +130,29 @@ the integration session, README, help run the final checklists.
 
 ---
 
-## 4. Security checklist (your responsibility)
+## 4. Security rules
 
-- [ ] Passwords hashed with bcrypt; login error says "Invalid username or password" (doesn't reveal which)
-- [ ] `JWT_SECRET` from env; backend refuses to start if it is still `change-me...` and `ENV=production`
-- [ ] Every query uses SQLAlchemy parameters — never build SQL with f-strings
-- [ ] Students only see their own submissions/source code (404 otherwise)
-- [ ] All `/api/admin/*` routes use `require_admin`
-- [ ] Zip upload: reject entries with `/`, `\`, `..`, absolute paths, or names not matching `^\d+\.(in|out)$`; cap total unzipped size (e.g. 50 MB) to stop zip bombs; normalize CRLF → LF
-- [ ] CSV import: cap file size and rows; validate every row before saving
-- [ ] Source size cap + submit/run cooldowns
-- [ ] CORS only allows `CORS_ORIGINS`
-- [ ] Error responses never include stack traces or SQL
+Each is in place; keep it that way. The related tests are in brackets.
+
+- Passwords are hashed with bcrypt; a failed login says "Invalid username or password", whichever is
+  wrong, and takes as long either way (`test_security.py`, `test_auth.py`).
+- `JWT_SECRET` comes from the env; the backend refuses to start if it is still `change-me...` and
+  `ENV=production` (`test_config.py`).
+- Queries use SQLAlchemy parameters — never build SQL from user input.
+- Students only see their own source code; other submissions are 404 (`test_submissions.py`). The
+  results of a problem (F22) show everyone's verdicts but no code (`test_f22_history.py`).
+- All `/api/admin/*` routes use `require_admin` (`test_admin.py`).
+- Zip upload rejects names other than `1.in`, `1.out`, …, paths, encrypted or damaged files, more than
+  500 tests and more than 50 MB unzipped; CRLF → LF (`test_testcase_upload.py`).
+- CSV import: at most 1 MB and 1000 rows, all checked before saving (`test_f06_users.py`).
+- Sign-up always makes a student, and one mailbox has one account. A class import refuses usernames
+  that someone registered themselves (`test_f23_registration.py`).
+- Source and input size limits, submit and run cooldowns (`test_submissions.py`, `test_f02_runs.py`).
+- CORS only allows `CORS_ORIGINS` (`test_auth.py`).
+- Error responses never include stack traces or SQL (`test_errors.py`).
+
+Known limits: sign-up sends no verification mail and is not rate-limited, so a bot that invents
+addresses can still create accounts.
 
 ---
 
@@ -144,17 +165,16 @@ the integration session, README, help run the final checklists.
 | Migration | `alembic upgrade head` works on an empty DB and models match the migrations | `tests/test_migrations.py` (skipped when no DB is available) |
 | Integration | Full flow with the judge | `scripts/smoke_test.py` in CI |
 
-Run locally: `docker compose up -d db` then `cd backend && uv run pytest`.
+Run locally: `cd backend && uv run pytest`. Without `TEST_DATABASE_URL` the DB tests are skipped; the
+[README](../README.md) shows how to run them against the compose database.
 
 ---
 
 ## 6. Helping B and C
 
-- **B** needs: the tables (Day 0), seed problems with testcases on disk (week 1), and the
-  column-ownership rules (MASTER_PLAN §4.3). Tell B whenever a migration touches `submissions`,
+- **B** relies on the column-ownership rules (MASTER_PLAN §4.3). Tell B whenever a migration touches `submissions`,
   `test_runs` or `plagiarism_*`.
-- **C** needs: the JSON in MASTER_PLAN §6.2 to stay accurate. When an endpoint is done, post in the
-  group chat: "`GET /api/...` is live on main". C can then turn off that mock.
+- **C** needs the JSON in MASTER_PLAN §6.2 and FEATURES to stay accurate. Tell C when a response changes.
 - Swagger UI at `http://localhost:8000/docs` is the quickest way for both to try your endpoints.
 
 ---
