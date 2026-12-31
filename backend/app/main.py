@@ -5,7 +5,19 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.errors import register_error_handlers
-from app.routers import admin, admin_tools, admin_users, auth, contests, health, runs, users
+from app.routers import (
+    admin,
+    admin_read,
+    admin_tools,
+    admin_users,
+    auth,
+    contests,
+    health,
+    practice,
+    roadmap,
+    runs,
+    users,
+)
 
 API_PREFIX = "/api"
 
@@ -26,9 +38,12 @@ def create_app() -> FastAPI:
         health.router,
         auth.router,
         contests.router,
+        practice.router,
+        roadmap.router,
         runs.router,
         users.router,
         admin.router,
+        admin_read.router,
         admin_users.router,
         admin_tools.router,
     )

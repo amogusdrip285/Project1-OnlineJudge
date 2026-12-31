@@ -30,6 +30,7 @@ class SubmissionListItem(ApiModel):
     id: int
     problem_id: int
     problem_title: str
+    problem_title_vi: str
     language: str
     status: str
     score: int
@@ -39,6 +40,48 @@ class SubmissionListItem(ApiModel):
     time_ms: int | None
     memory_kb: int | None
     created_at: UtcDatetime
+
+
+class MySubmissionItem(SubmissionListItem):
+    """F22: one row of the user's history over all contests."""
+
+    contest_id: int
+    contest_code: str
+    contest_title: str
+
+
+class ProblemSubmissionItem(ApiModel):
+    """F22: one row of a problem's public results. Never carries source code."""
+
+    id: int
+    username: str
+    full_name: str
+    language: str
+    status: str
+    score: int
+    max_points: int
+    tests_passed: int
+    tests_total: int
+    time_ms: int | None
+    memory_kb: int | None
+    created_at: UtcDatetime
+    can_open: bool  # own submission, or the reader is an admin
+
+
+class FastestSolution(ApiModel):
+    username: str
+    full_name: str
+    language: str
+    time_ms: int
+    memory_kb: int | None
+
+
+class ProblemStats(ApiModel):
+    submission_count: int
+    solved_count: int
+    attempted_count: int
+    by_verdict: dict[str, int]
+    fastest: list[FastestSolution]
 
 
 class SampleResult(ApiModel):
@@ -64,6 +107,7 @@ class SubmissionDetail(ApiModel):
     contest_id: int
     problem_id: int
     problem_title: str
+    problem_title_vi: str
     language: str
     source_code: str
     status: str
@@ -74,6 +118,8 @@ class SubmissionDetail(ApiModel):
     time_ms: int | None
     memory_kb: int | None
     compile_output: str | None
+    username: str
+    full_name: str
     created_at: UtcDatetime
     judged_at: UtcDatetime | None
     results: list[TestResultOut]

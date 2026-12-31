@@ -12,6 +12,9 @@ IN_PROGRESS_STATUSES = ("PENDING", "JUDGING")
 RUN_STATUSES = ("PENDING", "JUDGING", "DONE", "CE", "SE")
 RUN_VERDICTS = ("OK", "TLE", "MLE", "RE")
 
+# F17: built-in contest that holds practice submissions; hidden from contest lists
+PRACTICE_CONTEST_CODE = "practice"
+
 # F9 checkers
 CHECKER_TYPES = ("exact", "float", "custom")
 

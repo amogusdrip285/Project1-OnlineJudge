@@ -39,6 +39,7 @@ FEATURE_TABLES = {
     "plagiarism_jobs",
     "plagiarism_pairs",
     "announcements",
+    "roadmaps",
 }
 
 

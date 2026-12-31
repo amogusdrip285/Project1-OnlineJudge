@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     problems_dir: str = "/data/problems"
     seed_dir: str = "/data/seed/problems"
+    library_dir: str = "/data/library"  # F21
     max_source_bytes: int = 65536
     submit_cooldown_seconds: int = 5
     run_cooldown_seconds: int = 3  # F2

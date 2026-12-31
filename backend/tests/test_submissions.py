@@ -185,6 +185,7 @@ def test_list_is_own_newest_first_with_problem_title(
         "id": second.id,
         "problem_id": problem.id,
         "problem_title": "Week 1 - Add",
+        "problem_title_vi": "",
         "language": "cpp17",
         "status": "AC",
         "score": 120,

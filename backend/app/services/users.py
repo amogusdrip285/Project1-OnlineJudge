@@ -38,6 +38,7 @@ def list_users(db: Session, search: str | None, params: PageParams) -> Page[Admi
             or_(
                 User.username.ilike(pattern, escape=LIKE_ESCAPE),
                 User.full_name.ilike(pattern, escape=LIKE_ESCAPE),
+                User.email.ilike(pattern, escape=LIKE_ESCAPE),
             )
         )
     return _page_of_users(db, query, params)

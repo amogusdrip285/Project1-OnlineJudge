@@ -24,6 +24,17 @@ def like_pattern(search: str) -> str:
     return f"%{escaped}%"
 
 
+def problem_positions(db: Session, contest_id: int) -> dict[int, int]:
+    """{problem_id: 1-based place in the contest}. Unlike a row number it does not depend on the
+    search or page, so the UI can show the same letter (A, B, C...) everywhere."""
+    ids = db.scalars(
+        select(ContestProblem.problem_id)
+        .where(ContestProblem.contest_id == contest_id)
+        .order_by(ContestProblem.order_index, ContestProblem.problem_id)
+    ).all()
+    return {problem_id: place for place, problem_id in enumerate(ids, start=1)}
+
+
 def list_problems(
     db: Session, contest_id: int, user: CurrentUser, search: str | None, params: PageParams
 ) -> ProblemPage:
@@ -42,6 +53,7 @@ def list_problems(
         filtered = base.where(
             or_(
                 Problem.title.ilike(pattern, escape=LIKE_ESCAPE),
+                Problem.title_vi.ilike(pattern, escape=LIKE_ESCAPE),
                 Problem.code.ilike(pattern, escape=LIKE_ESCAPE),
             )
         )
@@ -61,14 +73,17 @@ def list_problems(
             )
         ).all()
     )
+    positions = problem_positions(db, contest_id)
     scores = best_scores(db, user.id, contest_id)
     stats = problem_stats(db, contest_id)
 
     items = [
         ProblemListItem(
             id=problem.id,
+            position=positions[problem.id],
             code=problem.code,
             title=problem.title,
+            title_vi=problem.title_vi,
             level=problem.level,
             max_points=max_points,
             points_earned=scores.get(problem.id, 0),
@@ -128,9 +143,12 @@ def get_problem_detail(
     points = best_scores(db, user.id, contest_id).get(problem.id, 0)
     return ProblemDetail(
         id=problem.id,
+        position=problem_positions(db, contest_id)[problem.id],
         code=problem.code,
         title=problem.title,
+        title_vi=problem.title_vi,
         statement_md=problem.statement_md,
+        statement_vi_md=problem.statement_vi_md,
         level=problem.level,
         time_limit_ms=problem.time_limit_ms,
         memory_limit_mb=problem.memory_limit_mb,

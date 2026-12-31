@@ -7,6 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.constants import PRACTICE_CONTEST_CODE
 from app.errors import UNIQUE_VIOLATION, AppError
 from app.models import Contest, ContestProblem, Problem, Testcase
 from app.schemas.admin import (
@@ -18,6 +19,7 @@ from app.schemas.admin import (
     ProblemCreate,
     TestcaseUploadResponse,
 )
+from app.services.practice import sync_practice_link
 from app.services.testcase_storage import (
     InvalidTestcaseZip,
     UploadedTest,
@@ -46,7 +48,19 @@ def _commit_or_conflict(db: Session, message: str) -> None:
         raise
 
 
+def _flush_or_conflict(db: Session, message: str) -> None:
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        if getattr(exc.orig, "sqlstate", None) == UNIQUE_VIOLATION:
+            raise _conflict(message) from exc
+        raise
+
+
 def create_contest(db: Session, body: ContestCreate) -> AdminContest:
+    if body.code == PRACTICE_CONTEST_CODE:
+        raise _conflict(f"Contest code {body.code!r} is reserved for practice mode")
     message = f"Contest code {body.code!r} already exists"
     if db.scalar(select(Contest.id).where(Contest.code == body.code)) is not None:
         raise _conflict(message)
@@ -63,6 +77,9 @@ def create_problem(db: Session, body: ProblemCreate) -> AdminProblem:
         raise _conflict(message)
     problem = Problem(**body.model_dump())
     db.add(problem)
+    if problem.is_practice:
+        _flush_or_conflict(db, message)
+        sync_practice_link(db, problem)
     _commit_or_conflict(db, message)
     logger.info("Created problem %s (%s)", problem.id, problem.code)
     return AdminProblem.model_validate(problem)

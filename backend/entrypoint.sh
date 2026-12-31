@@ -11,5 +11,6 @@ alembic upgrade head
 python -m scripts.cleanup_test_runs
 if [ "${SEED_ON_START:-false}" = "true" ]; then
   python -m scripts.seed
+  python -m scripts.load_library
 fi
 exec uvicorn app.main:app --host 0.0.0.0 --port 8000

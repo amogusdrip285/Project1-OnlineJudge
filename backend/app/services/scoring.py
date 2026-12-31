@@ -1,7 +1,8 @@
 """Points earned = the user's best score per problem in a contest (MASTER_PLAN §6.2).
 
 Contest-wide tables (leaderboard F1, CSV export F5, problem stats F8) leave out admins, so a
-teacher testing their own solutions doesn't show up in the class results.
+teacher testing their own solutions doesn't show up in the class results. Practice (F17) has no
+class results, so its problem stats count every account.
 """
 
 from dataclasses import dataclass
@@ -33,8 +34,9 @@ def best_scores(db: Session, user_id: int, contest_id: int) -> dict[int, int]:
     return {problem_id: score for problem_id, score in rows}
 
 
-def _student_best_subquery(contest_id: int) -> Subquery:
-    """(user_id, problem_id, best, attempts, max_points) for students, attached problems only."""
+def _best_subquery(contest_id: int, *, include_admins: bool = False) -> Subquery:
+    """(user_id, problem_id, best, attempts, max_points), attached problems only."""
+    who = [] if include_admins else [User.role != ADMIN_ROLE]
     return (
         select(
             Submission.user_id,
@@ -51,7 +53,7 @@ def _student_best_subquery(contest_id: int) -> Subquery:
                 ContestProblem.problem_id == Submission.problem_id,
             ),
         )
-        .where(Submission.contest_id == contest_id, User.role != ADMIN_ROLE)
+        .where(Submission.contest_id == contest_id, *who)
         .group_by(Submission.user_id, Submission.problem_id, ContestProblem.max_points)
         .subquery("best")
     )
@@ -60,7 +62,7 @@ def _student_best_subquery(contest_id: int) -> Subquery:
 def contest_best_scores(db: Session, contest_id: int) -> list[BestScore]:
     """Every student's best score per problem of the contest, with attempts and the time the
     best score was first reached (for the leaderboard tie-break). Two queries in total."""
-    best = _student_best_subquery(contest_id)
+    best = _best_subquery(contest_id)
     reached = (
         select(
             Submission.user_id,
@@ -90,9 +92,11 @@ def contest_best_scores(db: Session, contest_id: int) -> list[BestScore]:
     return [BestScore(*row) for row in rows]
 
 
-def problem_stats(db: Session, contest_id: int) -> dict[int, tuple[int, int]]:
-    """{problem_id: (solved_count, attempted_count)} over students (FEATURES F8)."""
-    best = _student_best_subquery(contest_id)
+def problem_stats(
+    db: Session, contest_id: int, *, include_admins: bool = False
+) -> dict[int, tuple[int, int]]:
+    """{problem_id: (solved_count, attempted_count)} (FEATURES F8)."""
+    best = _best_subquery(contest_id, include_admins=include_admins)
     rows = db.execute(
         select(
             best.c.problem_id,

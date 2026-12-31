@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from sqlalchemy import Select, exists, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.constants import PRACTICE_CONTEST_CODE
 from app.deps import CurrentUser
 from app.errors import AppError
 from app.models import Contest, ContestParticipant, ContestProblem
@@ -62,15 +63,17 @@ def get_visible_contest(db: Session, contest_id: int, user: CurrentUser) -> Cont
 
 
 def list_contests(db: Session, user: CurrentUser, params: PageParams) -> Page[ContestListItem]:
+    listed = Contest.code != PRACTICE_CONTEST_CODE  # F17: has its own page
     problem_count = (
         select(func.count())
         .where(ContestProblem.contest_id == Contest.id)
         .correlate(Contest)
         .scalar_subquery()
     )
-    total = db.scalar(_visible(select(func.count()).select_from(Contest), user)) or 0
+    count_query = select(func.count()).select_from(Contest).where(listed)
+    total = db.scalar(_visible(count_query, user)) or 0
     rows = db.execute(
-        _visible(select(Contest, problem_count.label("problem_count")), user)
+        _visible(select(Contest, problem_count.label("problem_count")).where(listed), user)
         .order_by(Contest.start_time.desc().nulls_last(), Contest.id.desc())
         .offset(params.offset)
         .limit(params.size)

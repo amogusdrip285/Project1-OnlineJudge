@@ -16,4 +16,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(Text)
     full_name: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(Text)
+    # Only accounts that people registered themselves have an email. `email_key` is the same for
+    # every spelling of one mailbox (app.emails.mailbox_key).
+    email: Mapped[str | None] = mapped_column(Text)
+    email_key: Mapped[str | None] = mapped_column(Text, unique=True)
     created_at: Mapped[datetime] = created_at_column()

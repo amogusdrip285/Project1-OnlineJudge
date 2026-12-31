@@ -30,6 +30,7 @@ from app.models import (
     User,
 )
 from app.security import BCRYPT_ROUNDS, hash_password
+from app.services.practice import sync_practice_link
 from app.services.testcase_storage import normalize_newlines
 
 logger = logging.getLogger("seed")
@@ -122,6 +123,10 @@ def _read_problem_meta(folder: Path) -> dict:
     return meta
 
 
+def read_optional(path: Path) -> str:
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
 def _count_tests(folder: Path) -> int:
     """Number of test pairs; they must be 1..n with no gaps (MASTER_PLAN §5)."""
     tests_dir = folder / "tests"
@@ -142,12 +147,18 @@ def _create_problem(db: Session, contest: Contest, folder: Path, meta: dict) -> 
         code=meta["code"],
         title=meta["title"],
         statement_md=(folder / "statement.md").read_text(encoding="utf-8"),
+        title_vi=meta.get("title_vi", ""),
+        statement_vi_md=read_optional(folder / "statement.vi.md"),
         level=meta["level"],
         time_limit_ms=int(meta["time_limit_ms"]),
         memory_limit_mb=int(meta["memory_limit_mb"]),
+        tags=[str(tag) for tag in meta.get("tags", [])],
+        is_practice=bool(meta.get("is_practice", False)),
     )
     db.add(problem)
     db.flush()
+    if problem.is_practice:
+        sync_practice_link(db, problem)
     db.add(
         ContestProblem(
             contest_id=contest.id,

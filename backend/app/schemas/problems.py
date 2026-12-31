@@ -8,8 +8,10 @@ CheckerType = Literal["exact", "float", "custom"]
 
 class ProblemListItem(ApiModel):
     id: int
+    position: int  # 1-based place in the contest, independent of search and paging
     code: str
     title: str
+    title_vi: str  # F21: empty if not translated
     level: Level
     max_points: int
     points_earned: int
@@ -30,9 +32,12 @@ class SampleTest(ApiModel):
 
 class ProblemDetail(ApiModel):
     id: int
+    position: int  # 1-based place in the contest, independent of search and paging
     code: str
     title: str
+    title_vi: str  # F21: empty if not translated
     statement_md: str
+    statement_vi_md: str
     level: Level
     time_limit_ms: int
     memory_limit_mb: int

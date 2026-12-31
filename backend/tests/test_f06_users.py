@@ -161,7 +161,7 @@ def test_list_users_search_and_shape(api: TestClient, db: Session, admin: User) 
     assert body["total"] == 1
     item = body["items"][0]
     assert item["username"] == "lst_findme"
-    assert set(item) == {"id", "username", "full_name", "role", "created_at"}
+    assert set(item) == {"id", "username", "full_name", "role", "email", "created_at"}
 
 
 def test_students_cannot_list_users(api: TestClient, db: Session) -> None:

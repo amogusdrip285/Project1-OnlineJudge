@@ -15,6 +15,7 @@ from app.schemas.admin import (
     ContestUpdate,
     ProblemUpdate,
 )
+from app.services.practice import sync_practice_link
 from app.services.testcase_storage import checker_exists, write_checker
 
 logger = logging.getLogger(__name__)
@@ -64,6 +65,8 @@ def update_problem(
         )
     for field, value in changes.items():
         setattr(problem, field, value)
+    if "is_practice" in changes:
+        sync_practice_link(db, problem)
     db.commit()
     logger.info("Updated problem %s: %s", problem_id, sorted(changes))
     return AdminProblem.model_validate(problem)

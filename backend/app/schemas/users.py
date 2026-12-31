@@ -25,6 +25,7 @@ class AdminUserOut(ApiModel):
     username: str
     full_name: str
     role: Literal["student", "admin"]
+    email: str | None
     created_at: UtcDatetime
 
 

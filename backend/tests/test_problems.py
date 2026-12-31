@@ -68,8 +68,10 @@ def test_list_without_submissions(api: TestClient, contest: Contest, headers: di
     assert [item["code"] for item in body["items"]] == ["T_ADD", "T_HMS", "T_UPPER"]
     assert body["items"][0] == {
         "id": body["items"][0]["id"],
+        "position": 1,
         "code": "T_ADD",
         "title": "Week 1 - Add two numbers",
+        "title_vi": "",
         "level": "easy",
         "max_points": 100,
         "points_earned": 0,

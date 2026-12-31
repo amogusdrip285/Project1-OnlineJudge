@@ -151,6 +151,10 @@ def test_create_problem_returns_201_and_problem(
         **PROBLEM_BODY,
         "checker_type": "exact",
         "float_epsilon": 1e-6,
+        "tags": [],
+        "title_vi": "",
+        "statement_vi_md": "",
+        "is_practice": False,
     }
     assert db.get(Problem, body["id"]).title == "Sum of N numbers"
 

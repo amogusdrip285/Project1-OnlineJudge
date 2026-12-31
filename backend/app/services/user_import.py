@@ -1,7 +1,8 @@
 """F6: create a class of students from a CSV `username,full_name,password`.
 
 Every row is validated first; if any row is wrong nothing is saved (all or nothing) and the
-errors are returned by line. Existing usernames are left unchanged and counted as `existing`.
+errors are returned by line. Existing usernames are left unchanged and counted as `existing`,
+except those that people registered themselves: they are errors.
 """
 
 import csv
@@ -108,6 +109,27 @@ def _hash_all(passwords: list[str], rounds: int) -> list[str]:
         return list(pool.map(lambda password: hash_password(password, rounds), passwords))
 
 
+def _self_registered(db: Session, rows: list[ImportRow]) -> list[ImportRowError]:
+    """Rows whose username someone took by signing up (F23). That may not be the student meant,
+    so they must not enter a private contest just because the name is in the file."""
+    taken = dict(
+        db.execute(
+            select(User.username, User.email).where(
+                User.username.in_([row.username for row in rows]), User.email_key.is_not(None)
+            )
+        ).all()
+    )
+    return [
+        ImportRowError(
+            line=row.line,
+            reason=f"username {row.username!r} was registered by {taken[row.username]}; remove the "
+            "row and add this person under Participants, or choose another username",
+        )
+        for row in rows
+        if row.username in taken
+    ]
+
+
 def import_users(
     db: Session, data: bytes, contest_id: int | None, rounds: int = BCRYPT_ROUNDS
 ) -> ImportResult:
@@ -118,6 +140,9 @@ def import_users(
         return ImportResult(created=0, existing=0, added_to_contest=0, errors=errors)
 
     usernames = [row.username for row in rows]
+    errors = _self_registered(db, rows)
+    if errors:
+        return ImportResult(created=0, existing=0, added_to_contest=0, errors=errors)
     existing = dict(
         db.execute(select(User.username, User.id).where(User.username.in_(usernames))).all()
     )
