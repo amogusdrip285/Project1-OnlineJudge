@@ -8,7 +8,7 @@ test('errors explain themselves', async ({ page }) => {
   await writeCode(page, 'int main() { return missing; }')
   await submit(page)
   await expect(page.getByText('Compilation error')).toBeVisible()
-  await expect(page.getByText(/'missing' was not declared/)).toBeVisible()
+  await expect(page.getByText(/['‘]missing['’] was not declared/)).toBeVisible()
 
   await page.waitForTimeout(5000)
   await writeCode(page, '#include <cstdio>\nint main() { puts("wrong"); }')
