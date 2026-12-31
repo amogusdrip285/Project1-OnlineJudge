@@ -1,0 +1,8 @@
+code: FIND_PATTERN
+title: Find the pattern
+title_vi: Tìm xâu mẫu
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [strings, hashing]
+sample_count: 2

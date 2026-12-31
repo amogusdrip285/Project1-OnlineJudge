@@ -1,0 +1,8 @@
+code: MERGE_PILES
+title: Merging neighbouring piles
+title_vi: Gộp các đống kề nhau
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp-optimization, dp]
+sample_count: 2

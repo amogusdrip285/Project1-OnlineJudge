@@ -1,0 +1,8 @@
+code: WAITING_LINE
+title: Shortest waiting time
+title_vi: Thời gian chờ ít nhất
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting, greedy]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: LINEAR_EQUATION
+title: Solve a · x + b = 0
+title_vi: Giải phương trình a · x + b = 0
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [math, conditionals]
+sample_count: 3

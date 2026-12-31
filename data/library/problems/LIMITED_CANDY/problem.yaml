@@ -1,0 +1,8 @@
+code: LIMITED_CANDY
+title: Not too many for one child
+title_vi: Không ai được quá nhiều
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, math]
+sample_count: 2

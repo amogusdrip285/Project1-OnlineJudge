@@ -1,0 +1,8 @@
+code: ALL_SUBSET_XORS
+title: Sum of XORs of all groups
+title_vi: Tổng XOR của mọi nhóm
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bits]
+sample_count: 2

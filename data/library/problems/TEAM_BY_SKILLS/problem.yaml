@@ -1,0 +1,8 @@
+code: TEAM_BY_SKILLS
+title: A team with all skills
+title_vi: Đội có đủ kỹ năng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, bits]
+sample_count: 2

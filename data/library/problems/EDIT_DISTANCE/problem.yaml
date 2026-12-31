@@ -1,0 +1,8 @@
+code: EDIT_DISTANCE
+title: Edit distance
+title_vi: Khoảng cách chỉnh sửa
+level: medium
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [dp, strings]
+sample_count: 2

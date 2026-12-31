@@ -1,0 +1,8 @@
+code: ROTATED_WORD
+title: Letters on a wheel
+title_vi: Chữ cái trên bánh xe
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings]
+sample_count: 3

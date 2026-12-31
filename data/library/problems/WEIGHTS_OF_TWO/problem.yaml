@@ -1,0 +1,8 @@
+code: WEIGHTS_OF_TWO
+title: Weights 1, 2, 4, 8, …
+title_vi: Quả cân 1, 2, 4, 8, …
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bits, math]
+sample_count: 2

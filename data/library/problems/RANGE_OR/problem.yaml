@@ -1,0 +1,8 @@
+code: RANGE_OR
+title: OR and AND of a range
+title_vi: OR và AND của một đoạn
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sparse-table, bits]
+sample_count: 1

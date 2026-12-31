@@ -1,0 +1,8 @@
+code: BIPARTITE_CHECK
+title: Two teams
+title_vi: Chia hai đội
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, bfs-dfs]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: LAST_DIGIT
+title: Last digit of a power
+title_vi: Chữ số tận cùng của luỹ thừa
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, math]
+sample_count: 2

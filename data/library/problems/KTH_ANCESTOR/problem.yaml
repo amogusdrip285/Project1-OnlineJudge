@@ -1,0 +1,8 @@
+code: KTH_ANCESTOR
+title: The k-th boss
+title_vi: Cấp trên thứ k
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [lca, trees]
+sample_count: 1

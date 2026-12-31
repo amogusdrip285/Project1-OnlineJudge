@@ -1,0 +1,8 @@
+code: CHESS_COLORS
+title: Squares of a chessboard
+title_vi: Ô trên bàn cờ
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [basics, conditionals]
+sample_count: 2

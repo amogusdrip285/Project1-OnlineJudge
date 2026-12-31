@@ -1,0 +1,8 @@
+code: DICE_SUMS
+title: Throwing dice
+title_vi: Tung xúc xắc
+level: easy
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [dp, combinatorics]
+sample_count: 2

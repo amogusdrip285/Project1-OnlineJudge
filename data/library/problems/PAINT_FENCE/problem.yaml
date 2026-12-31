@@ -1,0 +1,8 @@
+code: PAINT_FENCE
+title: Paint on the fence
+title_vi: Sơn hàng rào
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [difference-arrays]
+sample_count: 2

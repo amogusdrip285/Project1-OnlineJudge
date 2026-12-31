@@ -1,0 +1,8 @@
+code: LAND_AND_WATER
+title: "Swim or drive?"
+title_vi: "Đi thuyền hay đi xe?"
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids, bfs-dfs]
+sample_count: 2

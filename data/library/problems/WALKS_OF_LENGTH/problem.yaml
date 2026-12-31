@@ -1,0 +1,8 @@
+code: WALKS_OF_LENGTH
+title: Walks with exactly k steps
+title_vi: Đường đi đúng k bước
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [matrices, graphs]
+sample_count: 2

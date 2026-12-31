@@ -1,0 +1,8 @@
+code: BST_INSERT
+title: Growing a search tree
+title_vi: Trồng cây tìm kiếm
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees]
+sample_count: 2

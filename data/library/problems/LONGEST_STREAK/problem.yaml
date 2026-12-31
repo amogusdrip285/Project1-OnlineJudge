@@ -1,0 +1,8 @@
+code: LONGEST_STREAK
+title: Longest streak
+title_vi: Chuỗi ngày dài nhất
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [arrays]
+sample_count: 2

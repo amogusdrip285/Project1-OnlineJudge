@@ -1,0 +1,8 @@
+code: LARGEST_NUMBER
+title: Cards in a row
+title_vi: Xếp thẻ số
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting, strings]
+sample_count: 2

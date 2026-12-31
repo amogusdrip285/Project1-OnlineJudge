@@ -1,0 +1,8 @@
+code: RANGE_POWER
+title: Power of a range
+title_vi: Sức mạnh của một đoạn
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sqrt-decomposition]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: EVEN_FOREST
+title: Cutting a tree into even parts
+title_vi: Cắt cây thành các phần chẵn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees]
+sample_count: 2

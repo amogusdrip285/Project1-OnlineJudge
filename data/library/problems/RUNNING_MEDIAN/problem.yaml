@@ -1,0 +1,8 @@
+code: RUNNING_MEDIAN
+title: Running median
+title_vi: Trung vị động
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [heaps]
+sample_count: 2

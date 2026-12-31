@@ -1,0 +1,8 @@
+code: DOMINO_WALL
+title: An endless wall of dominoes
+title_vi: Bức tường domino vô tận
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [matrices, dp, bits]
+sample_count: 3

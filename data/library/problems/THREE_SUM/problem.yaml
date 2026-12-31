@@ -1,0 +1,8 @@
+code: THREE_SUM
+title: Three numbers with a given sum
+title_vi: Ba số có tổng cho trước
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [two-pointers, sorting]
+sample_count: 2

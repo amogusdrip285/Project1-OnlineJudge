@@ -1,0 +1,8 @@
+code: KTH_IN_TABLE
+title: k-th number of the times table
+title_vi: Số thứ k trong bảng nhân
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, math]
+sample_count: 2

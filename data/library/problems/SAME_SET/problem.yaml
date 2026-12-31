@@ -1,0 +1,8 @@
+code: SAME_SET
+title: "Same cards?"
+title_vi: "Có cùng bộ bài?"
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [hashing, prefix-sums]
+sample_count: 2

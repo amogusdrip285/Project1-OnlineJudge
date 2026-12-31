@@ -1,0 +1,8 @@
+code: TREE_DIAMETER
+title: Tree diameter
+title_vi: Đường kính của cây
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, bfs-dfs]
+sample_count: 2

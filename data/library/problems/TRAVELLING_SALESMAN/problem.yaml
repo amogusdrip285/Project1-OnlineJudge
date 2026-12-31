@@ -1,0 +1,8 @@
+code: TRAVELLING_SALESMAN
+title: Travelling salesman
+title_vi: Người du lịch
+level: hard
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [dp, bitmask-dp]
+sample_count: 2

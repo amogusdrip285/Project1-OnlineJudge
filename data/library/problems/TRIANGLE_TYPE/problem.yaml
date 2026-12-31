@@ -1,0 +1,8 @@
+code: TRIANGLE_TYPE
+title: Kind of triangle
+title_vi: Loại tam giác
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [conditionals, math]
+sample_count: 3

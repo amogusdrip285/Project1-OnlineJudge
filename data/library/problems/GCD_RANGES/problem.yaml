@@ -1,0 +1,8 @@
+code: GCD_RANGES
+title: Ranges with one common divisor
+title_vi: Đoạn có cùng ước chung
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sparse-table, number-theory, binary-search]
+sample_count: 1

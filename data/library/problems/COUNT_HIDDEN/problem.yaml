@@ -1,0 +1,8 @@
+code: COUNT_HIDDEN
+title: "How often is the word hidden?"
+title_vi: "Từ được ẩn bao nhiêu lần?"
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, strings]
+sample_count: 2

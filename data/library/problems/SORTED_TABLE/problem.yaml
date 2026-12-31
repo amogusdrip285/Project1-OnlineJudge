@@ -1,0 +1,8 @@
+code: SORTED_TABLE
+title: Search in a sorted table
+title_vi: Tìm trong bảng đã sắp xếp
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, grids]
+sample_count: 1

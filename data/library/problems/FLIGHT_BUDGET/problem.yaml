@@ -1,0 +1,8 @@
+code: FLIGHT_BUDGET
+title: Cheap and fast
+title_vi: Vừa rẻ vừa nhanh
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, shortest-paths]
+sample_count: 2

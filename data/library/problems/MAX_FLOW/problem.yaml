@@ -1,0 +1,8 @@
+code: MAX_FLOW
+title: Water through pipes
+title_vi: Nước chảy qua ống
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, flow]
+sample_count: 2

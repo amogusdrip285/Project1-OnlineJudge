@@ -1,0 +1,8 @@
+code: PALINDROME_SUBSEQUENCE
+title: Longest palindrome by deleting
+title_vi: Xâu đối xứng dài nhất sau khi xoá
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, strings]
+sample_count: 2

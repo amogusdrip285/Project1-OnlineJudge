@@ -1,0 +1,8 @@
+code: SORT_STUDENTS
+title: Order of the class list
+title_vi: Sắp xếp danh sách lớp
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting]
+sample_count: 1

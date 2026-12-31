@@ -1,0 +1,8 @@
+code: CLIMBING_STAIRS
+title: Climbing stairs
+title_vi: Leo cầu thang
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

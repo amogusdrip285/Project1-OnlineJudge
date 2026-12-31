@@ -1,0 +1,8 @@
+code: SHORT_LINES
+title: The highest bridge above you
+title_vi: Cây cầu cao nhất phía trên
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [convex-hull-trick, segment-tree]
+sample_count: 1

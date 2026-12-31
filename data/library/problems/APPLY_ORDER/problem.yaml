@@ -1,0 +1,8 @@
+code: APPLY_ORDER
+title: "Who sits where?"
+title_vi: "Ai ngồi ở đâu?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [permutations, arrays]
+sample_count: 2

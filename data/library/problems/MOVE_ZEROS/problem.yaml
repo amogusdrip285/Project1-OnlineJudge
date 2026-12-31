@@ -1,0 +1,8 @@
+code: MOVE_ZEROS
+title: Zeros to the back
+title_vi: Đưa số 0 về cuối
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [arrays]
+sample_count: 2

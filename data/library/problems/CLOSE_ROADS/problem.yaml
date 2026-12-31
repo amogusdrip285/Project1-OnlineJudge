@@ -1,0 +1,8 @@
+code: CLOSE_ROADS
+title: Closing roads
+title_vi: Chặn đường
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [flow, graphs]
+sample_count: 2

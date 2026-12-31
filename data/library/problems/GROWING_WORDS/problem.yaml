@@ -1,0 +1,8 @@
+code: GROWING_WORDS
+title: Growing words
+title_vi: Từ dài dần
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, topological-sort, strings]
+sample_count: 2

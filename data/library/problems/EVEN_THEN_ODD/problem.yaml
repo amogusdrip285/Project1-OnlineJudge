@@ -1,0 +1,8 @@
+code: EVEN_THEN_ODD
+title: Even numbers first
+title_vi: Số chẵn đứng trước
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [arrays]
+sample_count: 2

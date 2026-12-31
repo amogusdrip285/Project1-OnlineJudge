@@ -1,0 +1,8 @@
+code: SORT_BY_COUNT
+title: Popular numbers first
+title_vi: Số phổ biến đứng trước
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting, maps]
+sample_count: 2

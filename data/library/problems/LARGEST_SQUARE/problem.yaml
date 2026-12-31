@@ -1,0 +1,8 @@
+code: LARGEST_SQUARE
+title: The largest free square
+title_vi: Hình vuông trống lớn nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, grids]
+sample_count: 2

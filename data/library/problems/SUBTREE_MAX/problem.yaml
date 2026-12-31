@@ -1,0 +1,8 @@
+code: SUBTREE_MAX
+title: The richest branch
+title_vi: Chi nhánh giàu nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, euler-tour, segment-tree]
+sample_count: 1

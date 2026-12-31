@@ -1,0 +1,8 @@
+code: SUBARRAYS_WITH_SUM
+title: Ranges with a given sum
+title_vi: Số đoạn có tổng cho trước
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [prefix-sums, maps]
+sample_count: 2

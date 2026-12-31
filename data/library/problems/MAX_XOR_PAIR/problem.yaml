@@ -1,0 +1,8 @@
+code: MAX_XOR_PAIR
+title: Largest xor of two numbers
+title_vi: Xor lớn nhất của hai số
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trie, bits]
+sample_count: 2

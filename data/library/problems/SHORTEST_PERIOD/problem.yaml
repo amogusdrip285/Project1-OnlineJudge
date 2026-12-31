@@ -1,0 +1,8 @@
+code: SHORTEST_PERIOD
+title: The repeated pattern
+title_vi: Mẫu lặp lại
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings, hashing]
+sample_count: 2

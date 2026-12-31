@@ -1,0 +1,8 @@
+code: ISLAND_COAST
+title: The coast of the island
+title_vi: Đường bờ biển của đảo
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids, bfs-dfs]
+sample_count: 2

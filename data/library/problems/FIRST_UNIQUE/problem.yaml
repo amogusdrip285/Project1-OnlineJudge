@@ -1,0 +1,8 @@
+code: FIRST_UNIQUE
+title: The first lonely letter
+title_vi: Chữ cái đơn độc đầu tiên
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings]
+sample_count: 2

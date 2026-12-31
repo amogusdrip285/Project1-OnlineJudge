@@ -1,0 +1,8 @@
+code: JOIN_ROPES
+title: Joining ropes
+title_vi: Nối dây
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [heaps, greedy]
+sample_count: 2

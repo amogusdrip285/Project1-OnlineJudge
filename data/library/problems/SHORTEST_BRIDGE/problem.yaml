@@ -1,0 +1,8 @@
+code: SHORTEST_BRIDGE
+title: The shortest bridge
+title_vi: Cây cầu ngắn nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids, bfs-dfs]
+sample_count: 2

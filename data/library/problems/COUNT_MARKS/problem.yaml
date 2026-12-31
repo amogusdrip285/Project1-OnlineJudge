@@ -1,0 +1,8 @@
+code: COUNT_MARKS
+title: Marks of a class
+title_vi: Điểm của cả lớp
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [arrays]
+sample_count: 2

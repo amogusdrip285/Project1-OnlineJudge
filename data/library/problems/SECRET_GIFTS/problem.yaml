@@ -1,0 +1,8 @@
+code: SECRET_GIFTS
+title: Nobody gets their own gift
+title_vi: Không ai nhận lại quà của mình
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, math]
+sample_count: 2

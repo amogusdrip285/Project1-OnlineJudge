@@ -1,0 +1,8 @@
+code: IS_BOSS
+title: Who is above whom?
+title_vi: Ai là cấp trên của ai?
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [euler-tour, trees]
+sample_count: 1

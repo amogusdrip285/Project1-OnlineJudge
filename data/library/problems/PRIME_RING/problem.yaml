@@ -1,0 +1,8 @@
+code: PRIME_RING
+title: Prime ring
+title_vi: Vòng tròn số nguyên tố
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [permutations, backtracking]
+sample_count: 2

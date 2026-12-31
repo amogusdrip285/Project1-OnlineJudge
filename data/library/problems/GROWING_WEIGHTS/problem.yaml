@@ -1,0 +1,8 @@
+code: GROWING_WEIGHTS
+title: The later, the more it counts
+title_vi: Càng về sau càng quan trọng
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [convex-hull-trick, prefix-sums]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: MAZE_SHORTEST_PATH
+title: Way out of the maze
+title_vi: Lối ra mê cung
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, bfs-dfs, grids]
+sample_count: 2

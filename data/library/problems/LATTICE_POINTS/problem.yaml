@@ -1,0 +1,8 @@
+code: LATTICE_POINTS
+title: Trees in a field
+title_vi: Cây trong khu đất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [geometry, number-theory]
+sample_count: 2

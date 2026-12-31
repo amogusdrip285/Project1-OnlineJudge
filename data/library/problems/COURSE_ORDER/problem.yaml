@@ -1,0 +1,8 @@
+code: COURSE_ORDER
+title: Order of courses
+title_vi: Thứ tự môn học
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, topological-sort]
+sample_count: 2

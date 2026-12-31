@@ -1,0 +1,8 @@
+code: VISIT_ORDER
+title: The guided tour
+title_vi: Chuyến tham quan có hướng dẫn
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, euler-tour]
+sample_count: 1

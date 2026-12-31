@@ -1,0 +1,8 @@
+code: REVERSE_NUMBER
+title: Digits backwards
+title_vi: Đảo ngược chữ số
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [loops, math]
+sample_count: 2

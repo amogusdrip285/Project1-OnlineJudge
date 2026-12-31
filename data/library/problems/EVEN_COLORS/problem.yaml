@@ -1,0 +1,8 @@
+code: EVEN_COLORS
+title: Every colour in pairs
+title_vi: Màu nào cũng thành cặp
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [hashing, prefix-sums]
+sample_count: 2

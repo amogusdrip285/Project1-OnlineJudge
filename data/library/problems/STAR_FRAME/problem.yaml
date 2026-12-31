@@ -1,0 +1,8 @@
+code: STAR_FRAME
+title: A picture frame
+title_vi: Khung tranh
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [loops]
+sample_count: 2

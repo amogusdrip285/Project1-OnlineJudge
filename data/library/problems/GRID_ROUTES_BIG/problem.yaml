@@ -1,0 +1,8 @@
+code: GRID_ROUTES_BIG
+title: Routes through a big city
+title_vi: Đường đi trong thành phố lớn
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, math]
+sample_count: 1

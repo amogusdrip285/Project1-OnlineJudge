@@ -1,0 +1,8 @@
+code: COUNT_ONES
+title: All the ones up to n
+title_vi: Đếm mọi bit 1 đến n
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bits, math]
+sample_count: 2

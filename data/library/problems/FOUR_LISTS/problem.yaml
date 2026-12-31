@@ -1,0 +1,8 @@
+code: FOUR_LISTS
+title: One number from each list
+title_vi: Mỗi dãy lấy một số
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [meet-in-the-middle, maps]
+sample_count: 2

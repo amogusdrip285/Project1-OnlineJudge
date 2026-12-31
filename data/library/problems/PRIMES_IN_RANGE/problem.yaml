@@ -1,0 +1,8 @@
+code: PRIMES_IN_RANGE
+title: Primes in a far range
+title_vi: Số nguyên tố trong đoạn xa
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, math]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: LETTERS_IN_RANGE
+title: Letters between two places
+title_vi: Chữ cái giữa hai vị trí
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [prefix-sums, strings]
+sample_count: 1

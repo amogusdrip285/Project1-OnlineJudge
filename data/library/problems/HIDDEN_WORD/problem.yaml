@@ -1,0 +1,8 @@
+code: HIDDEN_WORD
+title: The hidden word
+title_vi: Từ ẩn
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [two-pointers, strings]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: NEXT_GREATER
+title: Next greater number
+title_vi: Số lớn hơn kế tiếp
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [stacks, arrays]
+sample_count: 2

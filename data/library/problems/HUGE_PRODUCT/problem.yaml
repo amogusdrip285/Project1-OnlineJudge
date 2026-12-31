@@ -1,0 +1,8 @@
+code: HUGE_PRODUCT
+title: Multiplying huge numbers
+title_vi: Nhân hai số khổng lồ
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [polynomials, math]
+sample_count: 2

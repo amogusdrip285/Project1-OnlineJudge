@@ -1,0 +1,8 @@
+code: SIX_NUMBERS
+title: Two sides of an equation
+title_vi: Hai vế của đẳng thức
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [meet-in-the-middle, sorting]
+sample_count: 3

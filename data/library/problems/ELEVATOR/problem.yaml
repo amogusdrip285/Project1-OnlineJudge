@@ -1,0 +1,8 @@
+code: ELEVATOR
+title: Riding the elevator
+title_vi: Đi thang máy
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bitmask-dp, dp]
+sample_count: 2

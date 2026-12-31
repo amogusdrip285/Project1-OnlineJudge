@@ -1,0 +1,8 @@
+code: XOR_BASIS
+title: Reachable by xor
+title_vi: Tạo được bằng xor
+level: hard
+time_limit_ms: 4000
+memory_limit_mb: 256
+tags: [linear-algebra, bits]
+sample_count: 2

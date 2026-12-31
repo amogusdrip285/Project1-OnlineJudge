@@ -1,0 +1,8 @@
+code: BIPARTITE_MATCHING
+title: People and tasks
+title_vi: Người và việc
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, matching]
+sample_count: 2

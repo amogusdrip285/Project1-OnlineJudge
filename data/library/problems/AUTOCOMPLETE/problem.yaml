@@ -1,0 +1,8 @@
+code: AUTOCOMPLETE
+title: Suggestions while typing
+title_vi: Gợi ý khi gõ
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trie, strings]
+sample_count: 1

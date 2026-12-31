@@ -1,0 +1,8 @@
+code: KTH_LARGEST_LIVE
+title: The k-th best so far
+title_vi: Hạng k cho đến lúc này
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [heaps]
+sample_count: 2

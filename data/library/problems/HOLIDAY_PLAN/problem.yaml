@@ -1,0 +1,8 @@
+code: HOLIDAY_PLAN
+title: A plan for the holidays
+title_vi: Kế hoạch kỳ nghỉ
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

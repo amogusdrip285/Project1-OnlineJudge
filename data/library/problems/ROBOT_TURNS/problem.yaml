@@ -1,0 +1,8 @@
+code: ROBOT_TURNS
+title: The robot turns
+title_vi: Robot rẽ hướng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids, bfs-dfs]
+sample_count: 2

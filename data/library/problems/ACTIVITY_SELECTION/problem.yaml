@@ -1,0 +1,8 @@
+code: ACTIVITY_SELECTION
+title: Choosing activities
+title_vi: Chọn hoạt động
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [greedy, sorting]
+sample_count: 2

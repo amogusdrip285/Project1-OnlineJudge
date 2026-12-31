@@ -1,0 +1,8 @@
+code: EVEN_OR_ODD
+title: "Even or odd?"
+title_vi: "Chẵn hay lẻ?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [basics, conditionals]
+sample_count: 2

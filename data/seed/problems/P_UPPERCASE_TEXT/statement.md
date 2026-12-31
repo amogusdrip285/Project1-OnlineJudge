@@ -6,13 +6,3 @@ One or more lines of ASCII text (at most 10^5 characters in total).
 
 ### Output
 The same lines, uppercased.
-
-### Example
-Input:
-```
-Hello World
-```
-Output:
-```
-HELLO WORLD
-```

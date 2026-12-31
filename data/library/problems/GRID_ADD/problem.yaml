@@ -1,0 +1,8 @@
+code: GRID_ADD
+title: Add to rectangles
+title_vi: Cộng vào hình chữ nhật
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [prefix-sums, grids]
+sample_count: 1

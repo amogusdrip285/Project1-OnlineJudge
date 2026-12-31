@@ -1,0 +1,8 @@
+code: BEST_TREE_PATH
+title: The most valuable path
+title_vi: Đường đi giá trị nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, dp]
+sample_count: 2

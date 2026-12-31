@@ -1,0 +1,8 @@
+code: TIC_TAC_TOE
+title: Tic-tac-toe
+title_vi: Cờ ca-rô 3 × 3
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids, conditionals]
+sample_count: 3

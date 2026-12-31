@@ -1,0 +1,8 @@
+code: EXACTLY_K_ROADS
+title: The shortest tour with k roads
+title_vi: Chuyến đi ngắn nhất qua đúng k đường
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [matrices, graphs]
+sample_count: 2

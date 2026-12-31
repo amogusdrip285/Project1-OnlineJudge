@@ -1,0 +1,8 @@
+code: TELL_EVERYONE
+title: Spreading a rumour
+title_vi: Lan truyền tin đồn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, scc]
+sample_count: 2

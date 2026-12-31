@@ -1,0 +1,8 @@
+code: ROTATE_ARRAY
+title: Rotate the row
+title_vi: Xoay vòng dãy số
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [arrays]
+sample_count: 2

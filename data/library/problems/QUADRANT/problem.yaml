@@ -1,0 +1,8 @@
+code: QUADRANT
+title: Which quarter of the plane?
+title_vi: Điểm nằm ở góc phần tư nào?
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [conditionals, geometry]
+sample_count: 3

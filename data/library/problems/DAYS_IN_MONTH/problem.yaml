@@ -1,0 +1,8 @@
+code: DAYS_IN_MONTH
+title: "How long is the month?"
+title_vi: "Tháng này có mấy ngày?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [basics, conditionals]
+sample_count: 3

@@ -1,0 +1,8 @@
+code: COUNT_LESS_IN_RANGE
+title: Smaller numbers in a range
+title_vi: Số nhỏ hơn trong một đoạn
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [segment-tree, sorting]
+sample_count: 1

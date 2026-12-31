@@ -1,0 +1,8 @@
+code: SPIRAL_MATRIX
+title: Spiral order
+title_vi: Đọc theo hình xoắn ốc
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [arrays, grids]
+sample_count: 2

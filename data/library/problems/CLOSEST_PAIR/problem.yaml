@@ -1,0 +1,8 @@
+code: CLOSEST_PAIR
+title: Closest pair of points
+title_vi: Cặp điểm gần nhất
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [divide-and-conquer, geometry]
+sample_count: 2

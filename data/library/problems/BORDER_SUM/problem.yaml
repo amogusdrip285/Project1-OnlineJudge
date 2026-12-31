@@ -1,0 +1,8 @@
+code: BORDER_SUM
+title: Around the edge
+title_vi: Đi quanh mép bảng
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids]
+sample_count: 2

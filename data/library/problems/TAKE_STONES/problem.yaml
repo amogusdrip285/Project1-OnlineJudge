@@ -1,0 +1,8 @@
+code: TAKE_STONES
+title: Last stone wins
+title_vi: Ai lấy viên sỏi cuối?
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [games, dp]
+sample_count: 2

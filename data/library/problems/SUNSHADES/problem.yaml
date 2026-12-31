@@ -1,0 +1,8 @@
+code: SUNSHADES
+title: Sunlight in the garden
+title_vi: Nắng trong vườn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [difference-arrays, grids]
+sample_count: 1

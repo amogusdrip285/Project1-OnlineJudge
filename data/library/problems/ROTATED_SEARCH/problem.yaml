@@ -1,0 +1,8 @@
+code: ROTATED_SEARCH
+title: A turned list
+title_vi: Dãy số bị xoay
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, arrays]
+sample_count: 1

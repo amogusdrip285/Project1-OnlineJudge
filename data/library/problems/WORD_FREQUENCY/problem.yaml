@@ -1,0 +1,8 @@
+code: WORD_FREQUENCY
+title: Word count
+title_vi: Đếm từ
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [maps, strings, sorting]
+sample_count: 2

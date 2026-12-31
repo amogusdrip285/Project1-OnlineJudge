@@ -1,0 +1,8 @@
+code: ROTTEN_ORANGES
+title: Rotten oranges
+title_vi: Những quả cam hỏng
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids, bfs-dfs]
+sample_count: 2

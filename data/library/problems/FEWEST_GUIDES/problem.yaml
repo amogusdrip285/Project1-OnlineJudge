@@ -1,0 +1,8 @@
+code: FEWEST_GUIDES
+title: As few guides as possible
+title_vi: Ít hướng dẫn viên nhất
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, matching]
+sample_count: 2

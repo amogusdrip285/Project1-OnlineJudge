@@ -1,0 +1,8 @@
+code: LIMITED_RANGE
+title: Best range of limited length
+title_vi: Đoạn tốt nhất có độ dài giới hạn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [queues, prefix-sums]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: CLOSEST_IN_SUBTREE
+title: The most similar pair below
+title_vi: Cặp giống nhau nhất bên dưới
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, small-to-large, sets]
+sample_count: 2

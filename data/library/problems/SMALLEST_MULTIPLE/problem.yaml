@@ -1,0 +1,8 @@
+code: SMALLEST_MULTIPLE
+title: "When do all lamps flash together?"
+title_vi: "Khi nào mọi đèn cùng nháy?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory]
+sample_count: 3

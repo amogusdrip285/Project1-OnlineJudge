@@ -1,0 +1,8 @@
+code: PRICE_SPAN
+title: "Since when so high?"
+title_vi: "Cao như vậy từ khi nào?"
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [stacks]
+sample_count: 2

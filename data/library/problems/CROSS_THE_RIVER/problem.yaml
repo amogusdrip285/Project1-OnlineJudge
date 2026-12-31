@@ -1,0 +1,8 @@
+code: CROSS_THE_RIVER
+title: Crossing the river
+title_vi: Vượt sông
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [queues, dp]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: XOR_SUBSETS
+title: A secret XOR code
+title_vi: Mã XOR bí mật
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [meet-in-the-middle, bits]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: INSIDE_POLYGON
+title: Inside or outside?
+title_vi: Bên trong hay bên ngoài?
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [geometry]
+sample_count: 1

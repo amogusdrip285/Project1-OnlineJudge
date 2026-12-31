@@ -1,0 +1,8 @@
+code: SHARE_BOOKS
+title: Reading in groups
+title_vi: Chia sách để đọc
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, greedy]
+sample_count: 2

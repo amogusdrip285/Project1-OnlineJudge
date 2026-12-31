@@ -1,0 +1,8 @@
+code: ADD_PROGRESSION
+title: Growing steps
+title_vi: Bậc thang tăng dần
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [difference-arrays]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: STEP_SUMS
+title: Every k-th number
+title_vi: Cứ k số lấy một số
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sqrt-decomposition]
+sample_count: 1

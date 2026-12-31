@@ -1,0 +1,8 @@
+code: PAID_JOBS
+title: "Which jobs should I take?"
+title_vi: "Nên nhận công việc nào?"
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, binary-search, sorting]
+sample_count: 2

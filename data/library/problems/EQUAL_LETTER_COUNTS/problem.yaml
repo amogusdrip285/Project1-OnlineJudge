@@ -1,0 +1,8 @@
+code: EQUAL_LETTER_COUNTS
+title: Equally many of each letter
+title_vi: Mỗi chữ cái đều như nhau
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [hashing, strings]
+sample_count: 3

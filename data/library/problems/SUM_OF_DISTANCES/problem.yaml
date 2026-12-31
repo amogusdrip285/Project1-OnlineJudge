@@ -1,0 +1,8 @@
+code: SUM_OF_DISTANCES
+title: Best place to live
+title_vi: Nơi ở tốt nhất
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, rerooting]
+sample_count: 2

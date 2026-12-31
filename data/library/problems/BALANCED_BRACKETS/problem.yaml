@@ -1,0 +1,8 @@
+code: BALANCED_BRACKETS
+title: Balanced brackets
+title_vi: Dãy ngoặc đúng
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [stacks, strings]
+sample_count: 3

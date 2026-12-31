@@ -1,0 +1,8 @@
+code: MUCH_LARGER_BEFORE
+title: Big drops
+title_vi: Sụt giảm mạnh
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [divide-and-conquer, sorting]
+sample_count: 2

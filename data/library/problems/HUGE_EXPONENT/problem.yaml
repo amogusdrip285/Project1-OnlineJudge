@@ -1,0 +1,8 @@
+code: HUGE_EXPONENT
+title: An exponent with thousands of digits
+title_vi: Số mũ có hàng nghìn chữ số
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [math, number-theory]
+sample_count: 2

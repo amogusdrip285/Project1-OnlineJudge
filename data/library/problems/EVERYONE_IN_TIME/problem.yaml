@@ -1,0 +1,8 @@
+code: EVERYONE_IN_TIME
+title: Everybody at a different finish
+title_vi: Mỗi người một đích
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, matching, binary-search]
+sample_count: 2

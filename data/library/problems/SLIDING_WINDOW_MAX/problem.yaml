@@ -1,0 +1,8 @@
+code: SLIDING_WINDOW_MAX
+title: Sliding window maximum
+title_vi: Giá trị lớn nhất trong cửa sổ trượt
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [queues, two-pointers]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: DIGIT_SUM_COUNT
+title: Numbers with a digit sum
+title_vi: Đếm số theo tổng chữ số
+level: hard
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [dp, digit-dp]
+sample_count: 2

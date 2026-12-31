@@ -1,0 +1,8 @@
+code: BRACELETS
+title: Bracelets
+title_vi: Vòng tay
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, number-theory]
+sample_count: 1

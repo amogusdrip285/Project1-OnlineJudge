@@ -1,0 +1,640 @@
+# The learning roadmap: levels, groups and topics in the order students should take them, each with
+# its problems. Loaded by `python -m scripts.load_library`; running it again applies changes.
+# The levels follow the order used by Marisa OJ (marisaoj.com); texts and problems are our own.
+levels:
+  - title: First programs
+    title_vi: Những chương trình đầu tiên
+    description: Get to know a programming language by solving small tasks.
+    description_vi: Làm quen với một ngôn ngữ lập trình qua các bài nhỏ.
+    groups:
+      - title: Basics
+        title_vi: Cơ bản
+        topics:
+          - slug: input-output
+            title: Input, output and conditions
+            title_vi: Nhập, xuất và điều kiện
+            description: Read numbers, calculate, and choose between cases with if.
+            description_vi: Đọc số, tính toán và chọn trường hợp bằng if.
+            problems:
+              [A_PLUS_B, MAKE_CHANGE, LEAP_YEAR, TRIANGLE_TYPE, RECTANGLE, CLOCK_LATER,
+               ELECTRICITY_BILL, QUADRANT, EVEN_OR_ODD, SECONDS_TO_TIME, MAX_OF_THREE,
+               BUSES_NEEDED, DAYS_IN_MONTH, CHESS_COLORS, LINEAR_EQUATION, TIME_OVERLAP]
+          - slug: loops
+            title: Loops
+            title_vi: Vòng lặp
+            description: Repeat a step a fixed number of times, or until something happens.
+            description_vi: Lặp lại một bước với số lần cho trước, hoặc đến khi thoả điều kiện.
+            problems:
+              [FIZZBUZZ, COLLATZ, DIGIT_SUM, STAR_PYRAMID, COUNT_DIVISORS, TIMES_TABLE,
+               SUM_OF_MULTIPLES, FACTORIAL, POWER_OF_TWO, REVERSE_NUMBER, FIBONACCI_LIST,
+               IS_PRIME, PERFECT_NUMBER, STAR_FRAME]
+          - slug: arrays
+            title: Arrays
+            title_vi: Mảng
+            description: Keep many values and walk through them once.
+            description_vi: Lưu nhiều giá trị và duyệt qua chúng một lần.
+            problems:
+              [SECOND_LARGEST, ROTATE_ARRAY, LONGEST_STREAK, MERGE_ROWS, COUNT_MARKS,
+               FIND_POSITION, REVERSE_LIST, MOVE_ZEROS, IS_SORTED, COUNT_PEAKS, MOST_FREQUENT,
+               EVEN_THEN_ODD, BUY_LOW_SELL_HIGH]
+          - slug: grids
+            title: Two-dimensional arrays
+            title_vi: Mảng hai chiều
+            description: Rows, columns, and careful work with the borders.
+            description_vi: Hàng, cột và cách xử lý cẩn thận ở biên.
+            problems:
+              [SPIRAL_MATRIX, TRANSPOSE, MAGIC_SQUARE, ROW_COLUMN_SUMS, DIAGONAL_SUMS,
+               ROTATE_GRID, MINESWEEPER, CHECKERBOARD, SYMMETRIC_TABLE, TIC_TAC_TOE,
+               BORDER_SUM, MATRIX_PRODUCT, GAME_OF_LIFE]
+          - slug: strings
+            title: Strings
+            title_vi: Xâu ký tự
+            description: Look at text one character at a time and change it.
+            description_vi: Xét từng ký tự của văn bản và biến đổi chúng.
+            problems:
+              [PALINDROME_CHECK, CAESAR_CIPHER, COUNT_VOWELS, RUN_LENGTH, REVERSE_WORDS,
+               ANAGRAMS, BINARY_TO_DECIMAL, COUNT_WORDS, CAPITALIZE, FIRST_UNIQUE, PANGRAM,
+               LONGEST_WORD, PASSWORD_CHECK, COMPARE_VERSIONS]
+  - title: Simple but essential
+    title_vi: Đơn giản nhưng thiết yếu
+    description: Short algorithms that come back in almost every later topic.
+    description_vi: Những thuật toán ngắn sẽ gặp lại trong hầu hết các chủ đề sau.
+    groups:
+      - title: Complete search
+        title_vi: Duyệt toàn bộ
+        topics:
+          - slug: backtracking
+            title: Recursion and backtracking
+            title_vi: Đệ quy và quay lui
+            description: Build a solution step by step and undo the last step when it fails.
+            description_vi: Xây dựng lời giải từng bước và huỷ bước cuối khi không đi tiếp được.
+            problems:
+              [BIT_STRINGS, SIGNS_TARGET, TOWER_OF_HANOI, SUBSET_SUM_COUNT, N_QUEENS,
+               JOSEPHUS, ALL_BRACKETS, CHOOSE_TEAM, WRITE_AS_SUM, WORD_IN_GRID, GRAY_CODE,
+               PALINDROME_SPLITS, MUSEUM_TOUR, SUDOKU]
+          - slug: permutations
+            title: Permutations
+            title_vi: Hoán vị
+            description: Go through every order of a few things.
+            description_vi: Duyệt mọi thứ tự sắp xếp của một vài phần tử.
+            problems:
+              [PREVIOUS_PERMUTATION, APPLY_ORDER, NEXT_PERMUTATION, ASSIGN_JOBS, ALL_ORDERS,
+               PERMUTATION_NUMBER, PRIME_RING, KTH_PERMUTATION, PHOTO_ROW, LARGEST_DIVISIBLE]
+      - title: Prefix sums
+        title_vi: Mảng cộng dồn
+        topics:
+          - slug: prefix-sums
+            title: Introduction to prefix sums
+            title_vi: Nhập môn mảng cộng dồn
+            description: Prepare the data once, then answer each question about a range at once.
+            description_vi: Chuẩn bị dữ liệu một lần, sau đó trả lời ngay mỗi câu hỏi về một đoạn.
+            problems:
+              [RANGE_SUM, BALANCE_POINT, RANGE_XOR, LETTERS_IN_RANGE, MAX_SUBARRAY,
+               RECTANGLE_SUM, SUBARRAYS_WITH_SUM, DIVISIBLE_RANGES, RAIN_WATER,
+               EQUAL_ZEROS_ONES, EXCEPT_SELF, BEST_SQUARE, RANGE_AVERAGE]
+          - slug: difference-arrays
+            title: Difference arrays
+            title_vi: Mảng hiệu
+            description: Change whole ranges by writing down only where they start and end.
+            description_vi: Thay đổi cả đoạn bằng cách chỉ ghi lại điểm bắt đầu và kết thúc.
+            problems:
+              [BUSIEST_DAY, PAINT_FENCE, LIGHT_SWITCHES, RANGE_ADD, GRID_ADD, HOTEL_GUESTS,
+               BUILD_THE_WALL, SUNSHADES, ADD_PROGRESSION]
+      - title: Sorting
+        title_vi: Sắp xếp
+        topics:
+          - slug: sorting
+            title: Sorting and greedy choices
+            title_vi: Sắp xếp và tham lam
+            description: Put things in the right order, and the answer often becomes easy to see.
+            description_vi: Khi mọi thứ đúng thứ tự, đáp án thường hiện ra dễ dàng.
+            problems:
+              [DISTINCT_VALUES, RANKING, SMALLEST_GAP, SORT_STUDENTS, WAITING_LINE,
+               RESCUE_BOATS, MEETING_POINT, GIVE_COOKIES, SORT_BY_COUNT, ACTIVITY_SELECTION,
+               TRAIN_PLATFORMS, MERGE_INTERVALS, LARGEST_NUMBER, LEAST_LATE, LARGEST_TRIANGLE]
+  - title: Key techniques
+    title_vi: Các kỹ thuật then chốt
+    description: Binary search, two pointers and prime numbers turn slow ideas into fast programs.
+    description_vi: >-
+      Tìm kiếm nhị phân, hai con trỏ và số nguyên tố biến ý tưởng chậm thành chương trình nhanh.
+    groups:
+      - title: Binary search
+        title_vi: Tìm kiếm nhị phân
+        topics:
+          - slug: binary-search
+            title: Introduction to binary search
+            title_vi: Nhập môn tìm kiếm nhị phân
+            description: Halve the search range with every comparison.
+            description_vi: Mỗi phép so sánh thu hẹp phạm vi tìm kiếm còn một nửa.
+            problems:
+              [COUNT_IN_RANGE, FIRST_LAST, CLOSEST_VALUE, INSERT_POSITION, SQUARE_ROOT,
+               MOUNTAIN_TOP, ROTATED_SEARCH, SORTED_TABLE, PRODUCTS_BELOW]
+          - slug: binary-search-answer
+            title: Binary search on the answer
+            title_vi: Tìm kiếm nhị phân trên kết quả
+            description: Guess the answer, check the guess, and move closer.
+            description_vi: Đoán đáp án, kiểm tra và tiến gần hơn.
+            problems:
+              [SAWMILL, TOY_MACHINES, PLACE_ROUTERS, CUT_ROPES, SHARE_BOOKS, KTH_IN_TABLE,
+               FLOWER_BOUQUETS, RAISE_THE_LOWEST, KTH_DIFFERENCE]
+      - title: Two pointers
+        title_vi: Hai con trỏ
+        topics:
+          - slug: two-pointers
+            title: Introduction to two pointers
+            title_vi: Nhập môn hai con trỏ
+            description: Two positions that only move forward replace a double loop.
+            description_vi: Hai vị trí chỉ di chuyển một chiều thay cho hai vòng lặp lồng nhau.
+            problems:
+              [PAIRS_WITH_SUM, COMMON_CARDS, HIDDEN_WORD, CLOSEST_PAIR_SUM, LONGEST_UNIQUE,
+               SHORTEST_RANGE, THREE_SUM, WATER_CONTAINER, K_DIFFERENT, COUNT_CHEAP_RANGES,
+               FLIP_ONES]
+      - title: Math
+        title_vi: Toán học
+        topics:
+          - slug: number-theory
+            title: Basic number theory
+            title_vi: Số học cơ bản
+            description: Divisors, prime numbers and the sieve of Eratosthenes.
+            description_vi: Ước số, số nguyên tố và sàng Eratosthenes.
+            problems:
+              [GCD_LCM, FACTORIAL_ZEROS, GOLDBACH, SMALLEST_MULTIPLE, COMMON_DIVISORS,
+               PRIME_FACTORS, COUNT_PRIMES, PRIMES_IN_RANGE, DIVISOR_SUMS, TOTIENT,
+               PRIME_IN_FACTORIAL]
+          - slug: binary-exponentiation
+            title: Binary exponentiation
+            title_vi: Luỹ thừa nhị phân
+            description: Compute huge powers in a few dozen steps.
+            description_vi: Tính luỹ thừa rất lớn chỉ trong vài chục bước.
+            problems:
+              [LAST_DIGIT, MOD_POW, POWER_SUM, MOD_INVERSE, HUGE_EXPONENT, BIG_MULTIPLY,
+               REPEATED_DIGIT, POWER_TOWER]
+      - title: Meet in the middle
+        title_vi: Chia đôi tập hợp
+        topics:
+          - slug: meet-in-the-middle
+            title: Introduction to meet in the middle
+            title_vi: Nhập môn meet in the middle
+            description: Search two halves on their own and join the results.
+            description_vi: Duyệt riêng hai nửa rồi ghép kết quả.
+            problems:
+              [FOUR_LISTS, CLOSEST_SUBSET, XOR_SUBSETS, BEST_REMAINDER, SUBSET_SUM_40,
+               FAIR_SPLIT, SIX_NUMBERS, HEAVY_BACKPACK]
+      - title: Data structures
+        title_vi: Cấu trúc dữ liệu
+        topics:
+          - slug: containers
+            title: Stacks, maps and heaps
+            title_vi: Ngăn xếp, map và heap
+            description: Use the containers of the standard library and know what each one is good at.
+            description_vi: Dùng các cấu trúc có sẵn trong thư viện chuẩn và biết thế mạnh của từng loại.
+            problems:
+              [BALANCED_BRACKETS, WORD_FREQUENCY, POSTFIX, JOIN_ROPES, PRINT_QUEUE,
+               TICKET_QUEUE, BROWSER_HISTORY, KTH_LARGEST_LIVE, NEXT_GREATER, PRICE_SPAN,
+               CONCERT_TICKETS, REMOVE_DIGITS, RUNNING_MEDIAN, HISTOGRAM]
+  - title: Foundations
+    title_vi: Nền tảng
+    description: Graphs, trees and dynamic programming. Everything later builds on them.
+    description_vi: Đồ thị, cây và quy hoạch động. Mọi phần sau đều dựa trên chúng.
+    groups:
+      - title: Graphs
+        title_vi: Đồ thị
+        topics:
+          - slug: bfs-dfs
+            title: Breadth-first and depth-first search
+            title_vi: Duyệt theo chiều rộng và chiều sâu
+            description: Visit everything that can be reached, and find ways with the fewest steps.
+            description_vi: Thăm mọi nơi có thể đến và tìm đường đi ít bước nhất.
+            problems:
+              [COUNT_ISLANDS, KNIGHT_MOVES, LARGEST_ISLAND, ISLAND_COAST, ROOMS_AND_DOORS,
+               DOUBLE_OR_MINUS, MAZE_SHORTEST_PATH, BIPARTITE_CHECK, WATER_JUGS, FIND_CYCLE,
+               SNAKES_AND_LADDERS, NUMBER_LOCK]
+      - title: Trees
+        title_vi: Cây
+        topics:
+          - slug: trees
+            title: Introduction to trees
+            title_vi: Nhập môn cây
+            description: Graphs without cycles, solved from the leaves up to the root.
+            description_vi: Đồ thị không có chu trình, giải từ lá lên gốc.
+            problems:
+              [SUBTREE_SIZES, FAMILY_LEVELS, LEAF_PATHS, TREE_LEAVES, TREE_DIAMETER,
+               REBUILD_TREE, TREE_ORDERS, TREE_CENTER, BST_INSERT, SAME_SHAPE]
+      - title: Dynamic programming
+        title_vi: Quy hoạch động
+        topics:
+          - slug: dp-1
+            title: Introduction to dynamic programming
+            title_vi: Nhập môn quy hoạch động
+            description: Solve small cases first and reuse their answers.
+            description_vi: Giải trường hợp nhỏ trước rồi dùng lại đáp án của chúng.
+            problems:
+              [CLIMBING_STAIRS, TREASURE_ROW, NUMBER_TRIANGLE, SECRET_NUMBERS, FROG_JUMPS,
+               HOLIDAY_PLAN, CUT_THE_ROD, DICE_SUMS, GRID_PATHS, COIN_CHANGE, KNAPSACK,
+               COIN_WAYS, LARGEST_SQUARE, TWO_EQUAL_BAGS]
+          - slug: dp-2
+            title: Dynamic programming on sequences
+            title_vi: Quy hoạch động trên dãy
+            description: Compare lists and texts, one element at a time.
+            description_vi: So sánh các dãy và văn bản, từng phần tử một.
+            problems:
+              [LONGEST_ZIGZAG, LIS, LCS, EDIT_DISTANCE, PALINDROME_SUBSEQUENCE, SPLIT_WORDS,
+               BEST_INCREASING_SUM, COUNT_HIDDEN, INTERLEAVED, COMMON_SUBSTRING, PAID_JOBS,
+               MATRIX_CHAIN, POP_THE_BALLOONS]
+          - slug: tree-dp
+            title: Dynamic programming on trees
+            title_vi: Quy hoạch động trên cây
+            description: Combine the answers of the children into the answer of the parent.
+            description_vi: Ghép đáp án của các nút con thành đáp án của nút cha.
+            problems:
+              [COMPANY_PARTY, TREE_PAIRS, BEST_TREE_PATH, TREE_MATCHING, TREE_COLORINGS,
+               EVEN_FOREST, BEST_CONNECTED_PART, GUARD_POSTS, CHOOSE_COURSES]
+      - title: Data structures
+        title_vi: Cấu trúc dữ liệu
+        topics:
+          - slug: dsu
+            title: Disjoint set union
+            title_vi: Các tập hợp không giao nhau (DSU)
+            description: Join groups and ask who belongs together, almost for free.
+            description_vi: Gộp nhóm và hỏi ai cùng nhóm với ai, gần như không tốn thời gian.
+            problems:
+              [REDUNDANT_CABLES, FRIEND_GROUPS, MIN_SPANNING_TREE, GROWING_CITY,
+               BROKEN_BRIDGES, WIDEST_ROAD, RISING_ISLANDS, NEXT_FREE_SEAT, EQUAL_OR_NOT,
+               TWO_CAMPS]
+      - title: Bitmasks
+        title_vi: Bitmask
+        topics:
+          - slug: bits
+            title: Bitwise operations
+            title_vi: Phép toán trên bit
+            description: See numbers as rows of bits and handle each bit on its own.
+            description_vi: Xem số như một dãy bit và xử lý riêng từng bit.
+            problems:
+              [SINGLE_NUMBER, ALL_SUBSET_XORS, BITS_TO_FLIP, XOR_UP_TO, WEIGHTS_OF_TWO,
+               SUM_OF_XORS, COUNT_ONES, BEST_AND_PAIR, TWO_LONELY_NUMBERS, SUBMASKS]
+  - title: Advanced tools
+    title_vi: Công cụ nâng cao
+    description: Shortest paths, segment trees and the first harder kinds of dynamic programming.
+    description_vi: Đường đi ngắn nhất, cây phân đoạn và các dạng quy hoạch động khó hơn.
+    groups:
+      - title: Graphs
+        title_vi: Đồ thị
+        topics:
+          - slug: shortest-paths
+            title: Shortest paths
+            title_vi: Đường đi ngắn nhất
+            description: Dijkstra from one place, Floyd–Warshall between all of them.
+            description_vi: Dijkstra từ một điểm, Floyd–Warshall giữa mọi cặp điểm.
+            problems:
+              [MEETING_TOWN, SHORTEST_PATH, ALL_PAIRS, COUNT_SHORTEST, NEGATIVE_CYCLE,
+               FLIGHT_COUPON, PRINT_ROUTE, FLIGHT_BUDGET, EASIEST_HIKE]
+          - slug: zero-one-bfs
+            title: 0-1 BFS
+            title_vi: BFS 0-1
+            description: When every step costs 0 or 1, a double-ended queue is enough.
+            description_vi: Khi mỗi bước tốn 0 hoặc 1, chỉ cần một hàng đợi hai đầu.
+            problems:
+              [BREAK_WALLS, TURN_ROADS, ARROW_GRID, ROBOT_TURNS, FREE_BUSES, LAND_AND_WATER,
+               TWO_COLOR_BRIDGES]
+          - slug: multisource-bfs
+            title: Search from many sources
+            title_vi: Tìm kiếm từ nhiều nguồn
+            description: Start from all sources at once to find the nearest one.
+            description_vi: Bắt đầu từ mọi nguồn cùng lúc để tìm nguồn gần nhất.
+            problems:
+              [FARTHEST_FROM_SEA, ROTTEN_ORANGES, NEAREST_SHOP, FIRE_ESCAPE,
+               NEAREST_HOSPITALS, SHORTEST_BRIDGE, SAFEST_PATH]
+          - slug: topological-sort
+            title: Topological order
+            title_vi: Thứ tự tô-pô
+            description: Put tasks in an order that respects every "this before that".
+            description_vi: Xếp công việc theo thứ tự thoả mọi yêu cầu "việc này trước việc kia".
+            problems:
+              [COUNT_ROUTES, COURSE_ORDER, LONGEST_DAG_PATH, PROJECT_TIME, SMALLEST_ORDER,
+               ONLY_ONE_ORDER, GROWING_WORDS, SAFE_PLACES]
+      - title: Strings
+        title_vi: Xâu ký tự
+        topics:
+          - slug: string-matching
+            title: String matching and hashing
+            title_vi: So khớp xâu và băm
+            description: Find a word in a long text without comparing every letter again.
+            description_vi: Tìm một từ trong văn bản dài mà không so sánh lại từng chữ cái.
+            problems:
+              [ROTATED_WORD, FIND_PATTERN, SHORTEST_PERIOD, BORDERS_OF_WORD,
+               COUNT_DIFFERENT_PARTS, COMPLETE_PALINDROME, LONGEST_PALINDROME, LONGEST_REPEAT]
+      - title: Data structures
+        title_vi: Cấu trúc dữ liệu
+        topics:
+          - slug: segment-trees
+            title: Segment trees and Fenwick trees
+            title_vi: Cây phân đoạn và cây Fenwick
+            description: Questions about ranges while the data keeps changing.
+            description_vi: Trả lời câu hỏi về đoạn trong khi dữ liệu liên tục thay đổi.
+            problems:
+              [ALTERNATING_SUM, INVERSIONS, RANGE_MIN_UPDATE, LEAVING_CIRCLE, COUNT_BELOW,
+               RANGE_ASSIGN, FIND_KTH_FREE, RANGE_ADD_SUM, BEST_RANGE_UPDATES,
+               COUNT_LESS_IN_RANGE]
+          - slug: sparse-tables
+            title: Sparse tables
+            title_vi: Bảng thưa (sparse table)
+            description: The minimum of any range from two stored blocks.
+            description_vi: Giá trị nhỏ nhất của đoạn bất kỳ từ hai khối đã lưu.
+            problems:
+              [RANGE_OR, LARGEST_POSITION, STATIC_RANGE_MIN, RANGE_GCD, TELEPORTERS,
+               TRAIN_LINES, GCD_RANGES]
+          - slug: monotonic-queues
+            title: Monotonic queues
+            title_vi: Hàng đợi đơn điệu
+            description: Throw away candidates that can never win again.
+            description_vi: Loại bỏ những ứng viên không bao giờ còn được chọn.
+            problems:
+              [SLIDING_WINDOW_MAX, LIMITED_RANGE, CALM_WEATHER, SMOOTH_STRETCH,
+               CROSS_THE_RIVER, SUM_OF_WINDOW_GAPS, SHORTEST_WITH_NEGATIVES]
+      - title: Trees
+        title_vi: Cây
+        topics:
+          - slug: lca
+            title: Lowest common ancestor
+            title_vi: Tổ tiên chung thấp nhất (LCA)
+            description: Find where two ways to the root meet.
+            description_vi: Tìm nơi hai đường đi về gốc gặp nhau.
+            problems:
+              [COMMON_BOSS, KTH_ANCESTOR, ROUTE_THROUGH, KTH_ON_ROUTE, TREE_DISTANCE,
+               WORST_ROAD, BUSIEST_ROAD]
+          - slug: euler-tour
+            title: Euler tour
+            title_vi: Đường đi Euler trên cây
+            description: Turn every subtree into a range of a list.
+            description_vi: Biến mỗi cây con thành một đoạn của dãy.
+            problems:
+              [IS_BOSS, VISIT_ORDER, TEAM_BONUS, SUBTREE_MAX, ROOT_PATH_SUM, SUBTREE_SUM,
+               TOGGLE_LIGHTS]
+      - title: Dynamic programming
+        title_vi: Quy hoạch động
+        topics:
+          - slug: bitmask-dp
+            title: Bitmask DP
+            title_vi: Quy hoạch động bitmask
+            description: A whole set of visited places as a single number.
+            description_vi: Cả một tập các nơi đã thăm được lưu trong một số.
+            problems:
+              [TEAM_BY_SKILLS, PAIR_UP, TASK_FINES, TRAVELLING_SALESMAN, ELEVATOR,
+               DOMINO_TILINGS, SHORTEST_SUPERTEXT]
+          - slug: exchange-dp
+            title: Swapping state and value
+            title_vi: Đổi vai trò trạng thái và giá trị
+            description: When one number is too large to be an index, make it the answer.
+            description_vi: Khi một đại lượng quá lớn để làm chỉ số, hãy biến nó thành đáp án.
+            problems:
+              [BIG_KNAPSACK, LONGEST_TOUR, CHEAPEST_GIFTS, FEWEST_BOOSTS, LONG_LCS, LIS_LIVE,
+               TWO_CURRENCIES]
+          - slug: game-dp
+            title: Game DP
+            title_vi: Quy hoạch động trò chơi
+            description: Two players, both perfect. Look at the lead of whoever moves.
+            description_vi: Hai người chơi tối ưu. Hãy xét điểm hơn của người đang đi.
+            problems:
+              [TAKE_STONES, LAST_STONE_LOSES, STONE_GAME, COIN_BOARD_GAME, QUEEN_TO_CORNER,
+               DIVISOR_GAME, GRID_COIN_RACE]
+      - title: Math
+        title_vi: Toán học
+        topics:
+          - slug: combinatorics
+            title: Introduction to combinatorics
+            title_vi: Nhập môn tổ hợp
+            description: Count choices with factorials and inverses modulo a prime.
+            description_vi: Đếm số cách chọn bằng giai thừa và nghịch đảo theo số nguyên tố.
+            problems:
+              [COUNT_ANAGRAMS, GRID_ROUTES_BIG, ROUND_TABLE, BINOMIAL, SHARE_CANDY,
+               CATALAN_BRACKETS, SHARE_WITH_MINIMUM, NEVER_IN_DEBT]
+          - slug: inclusion-exclusion
+            title: Inclusion and exclusion
+            title_vi: Nguyên lý bù trừ
+            description: Add, correct, and correct the correction.
+            description_vi: Cộng vào, trừ bớt, rồi bù lại phần trừ thừa.
+            problems:
+              [SECRET_GIFTS, DIVISIBLE_BY_ANY, COPRIME_COUNT, SURJECTIONS, COPRIME_PAIRS,
+               SQUARE_FREE_COUNT, LIMITED_CANDY, BLOCKED_ROUTES]
+  - title: Competition level
+    title_vi: Trình độ thi đấu
+    description: Techniques for people who want to do well in contests.
+    description_vi: Những kỹ thuật dành cho người muốn đạt kết quả cao trong các kỳ thi.
+    groups:
+      - title: Data structures
+        title_vi: Cấu trúc dữ liệu
+        topics:
+          - slug: sweep-line
+            title: Sweep line
+            title_vi: Đường quét
+            description: Turn a picture into events and handle them from left to right.
+            description_vi: Biến hình vẽ thành các sự kiện và xử lý từ trái sang phải.
+            problems:
+              [POINTS_IN_RECTANGLES, SKYLINE, NESTED_RANGES, RECTANGLE_UNION,
+               STREET_CROSSINGS, THICKEST_PILE]
+          - slug: tries
+            title: Tries
+            title_vi: Cây tiền tố (trie)
+            description: Words or bits that begin the same way share a path.
+            description_vi: Các từ hoặc dãy bit có phần đầu giống nhau dùng chung đường đi.
+            problems:
+              [AUTOCOMPLETE, SHORT_NICKNAMES, MAX_XOR_PAIR, WORD_COMBINATIONS, BEST_XOR_RANGE,
+               XOR_BELOW]
+          - slug: sqrt-decomposition
+            title: Square root decomposition
+            title_vi: Chia căn
+            description: Cut the data into blocks, or sort the questions by blocks.
+            description_vi: Cắt dữ liệu thành khối, hoặc sắp xếp câu hỏi theo khối.
+            problems:
+              [STEP_SUMS, DISTINCT_IN_RANGE, RANGE_POWER, TRAMPOLINES, ADD_AND_COUNT,
+               MODE_IN_RANGE]
+      - title: Trees
+        title_vi: Cây
+        topics:
+          - slug: rerooting
+            title: Rerooting
+            title_vi: Đổi gốc
+            description: Walk from the answer of one root to the answer of the next.
+            description_vi: Từ đáp án của một gốc suy ra đáp án của gốc bên cạnh.
+            problems:
+              [FARTHEST_HOUSE, CHOOSE_CAPITAL, WITHIN_K_STEPS, SUM_OF_DISTANCES, PAINT_TREE,
+               BUILD_FROM_ANYWHERE]
+          - slug: small-to-large
+            title: Small to large
+            title_vi: Gộp nhỏ vào lớn
+            description: Always pour the smaller set into the larger one.
+            description_vi: Luôn đổ tập nhỏ hơn vào tập lớn hơn.
+            problems:
+              [COUSINS, POUR_THE_BOXES, RANK_IN_CLUB, SUBTREE_COLORS, MAIN_COLORS,
+               CLOSEST_IN_SUBTREE]
+          - slug: heavy-light
+            title: Heavy-light decomposition
+            title_vi: Phân rã nặng nhẹ (HLD)
+            description: Cut a tree into paths and use a segment tree on them.
+            description_vi: Cắt cây thành các đường đi và dùng cây phân đoạn trên đó.
+            problems:
+              [FIRST_BLACK_ABOVE, PATH_MAX_UPDATE, PATH_ADD_QUERY, COLOR_RUNS_ON_PATH,
+               PATH_AND_SUBTREE]
+      - title: Graphs
+        title_vi: Đồ thị
+        topics:
+          - slug: scc
+            title: Strongly connected components
+            title_vi: Thành phần liên thông mạnh
+            description: Groups of places in a one-way network that can all reach each other.
+            description_vi: Các nhóm điểm trong mạng một chiều có thể đi đến lẫn nhau.
+            problems:
+              [TELL_EVERYONE, CHECKPOINTS, STRONG_COMPONENTS, COLLECT_COINS, NEW_FLIGHTS,
+               WISHES]
+          - slug: bridges
+            title: Bridges and articulation points
+            title_vi: Cầu và khớp
+            description: Find the connections that hold a network together.
+            description_vi: Tìm những kết nối giữ cho mạng không bị tách rời.
+            problems: [KEY_STATIONS, SAFE_REGIONS, BRIDGES, NO_WEAK_ROADS, WEAK_ROADS_BETWEEN]
+          - slug: matching
+            title: Bipartite matching
+            title_vi: Cặp ghép trên đồ thị hai phía
+            description: Pair people with tasks, and change earlier pairs when it helps.
+            description_vi: Ghép người với việc và đổi lại cặp cũ khi có lợi.
+            problems:
+              [PLACE_ROOKS, EVERYONE_IN_TIME, BIPARTITE_MATCHING, BOARD_DOMINOES,
+               FEWEST_GUIDES, CHEAPEST_ASSIGNMENT]
+      - title: Dynamic programming
+        title_vi: Quy hoạch động
+        topics:
+          - slug: digit-dp
+            title: Digit DP
+            title_vi: Quy hoạch động chữ số
+            description: Count numbers by building them digit by digit.
+            description_vi: Đếm các số bằng cách xây dựng từng chữ số.
+            problems:
+              [WITHOUT_13, COUNT_DIGIT, DIGIT_SUM_MULTIPLE, DIGIT_SUM_COUNT,
+               NO_EQUAL_NEIGHBOURS, SHARED_BY_DIGITS]
+          - slug: matrix-power
+            title: Matrix multiplication
+            title_vi: Nhân ma trận
+            description: Jump a billion steps ahead with a small matrix.
+            description_vi: Nhảy trước hàng tỷ bước nhờ một ma trận nhỏ.
+            problems:
+              [FIBONACCI, STAIRS_FAR, LINEAR_RECURRENCE, EXACTLY_K_ROADS, WALKS_OF_LENGTH,
+               DOMINO_WALL]
+      - title: Hashing
+        title_vi: Băm
+        topics:
+          - slug: set-hashing
+            title: Hashing a set
+            title_vi: Băm tập hợp
+            description: Compare whole collections through one random-looking number.
+            description_vi: So sánh cả tập hợp qua một con số trông như ngẫu nhiên.
+            problems:
+              [EVEN_COLORS, EQUAL_LETTER_COUNTS, SAME_SET, PERMUTATION_RANGES,
+               EXACTLY_THREE_EACH, SUBTREE_SHAPES]
+      - title: Geometry
+        title_vi: Hình học
+        topics:
+          - slug: divide-and-conquer
+            title: Divide and conquer
+            title_vi: Chia để trị
+            description: Solve both halves, then only look at what lies between them.
+            description_vi: Giải hai nửa rồi chỉ xét phần nằm giữa.
+            problems:
+              [MUCH_LARGER_BEFORE, POWERS_TOGETHER, CLOSEST_PAIR, SUMS_BETWEEN, MAX_TIMES_MIN]
+          - slug: geometry
+            title: Computational geometry
+            title_vi: Hình học tính toán
+            description: Turn left or right? One product answers most questions.
+            description_vi: Rẽ trái hay rẽ phải? Một phép nhân trả lời được hầu hết câu hỏi.
+            problems:
+              [TWO_CIRCLES, POLYGON_AREA, SEGMENTS_MEET, LATTICE_POINTS, CONVEX_HULL,
+               INSIDE_POLYGON, FARTHEST_PAIR]
+      - title: Binary search
+        title_vi: Tìm kiếm nhị phân
+        topics:
+          - slug: parallel-binary-search
+            title: Parallel binary search
+            title_vi: Tìm kiếm nhị phân song song
+            description: Many binary searches that share the same rounds.
+            description_vi: Nhiều phép tìm kiếm nhị phân dùng chung các lượt.
+            problems:
+              [FIRST_CONNECTED, KTH_IN_RANGE, METEOR_SHOWERS, KTH_WITH_CHANGES, TWO_EXPLORERS]
+  - title: Expert topics
+    title_vi: Chủ đề chuyên sâu
+    description: The hardest topics, a few classic problems each. Take your time.
+    description_vi: Những chủ đề khó nhất, mỗi chủ đề vài bài kinh điển. Cứ từ từ mà làm.
+    groups:
+      - title: Graphs and trees
+        title_vi: Đồ thị và cây
+        topics:
+          - slug: flow
+            title: Maximum flow
+            title_vi: Luồng cực đại
+            description: Send as much as possible through a network.
+            description_vi: Đưa nhiều nhất có thể qua một mạng.
+            problems:
+              [CLOSE_ROADS, MAX_FLOW, CHOOSE_PROJECTS, ESCAPE_ROUTES, CHEAPEST_TRANSPORT,
+               STILL_CHAMPION]
+          - slug: centroid-decomposition
+            title: Centroid decomposition
+            title_vi: Phân rã trọng tâm
+            description: Cut a tree at its middle, again and again.
+            description_vi: Cắt cây tại trọng tâm, lặp đi lặp lại.
+            problems: [CENTROID_PATHS, NEAREST_RED, PATHS_UP_TO, RACE_LENGTH, BALANCED_ROUTES]
+      - title: Dynamic programming
+        title_vi: Quy hoạch động
+        topics:
+          - slug: dp-optimization
+            title: Optimizing dynamic programming
+            title_vi: Tối ưu quy hoạch động
+            description: The best cut only moves one way. Use it to skip most of the work.
+            description_vi: Điểm cắt tốt nhất chỉ dịch theo một chiều. Nhờ đó bỏ qua phần lớn công việc.
+            problems: [SPLIT_ARRAY, MERGE_PILES, BEST_SEARCH_TREE, FEW_EQUAL_PAIRS, PLANT_TREES]
+          - slug: convex-hull-trick
+            title: Convex hull trick and Li Chao tree
+            title_vi: Bao lồi đường thẳng và cây Li Chao
+            description: The lowest of many lines at any point.
+            description_vi: Đường thấp nhất trong nhiều đường thẳng tại một điểm bất kỳ.
+            problems: [LINE_MINIMUM, SQUARED_GROUPS, LAST_TREE, SHORT_LINES, GROWING_WEIGHTS]
+      - title: Math
+        title_vi: Toán học
+        topics:
+          - slug: game-theory
+            title: Game theory
+            title_vi: Lý thuyết trò chơi
+            description: Know who wins without playing the game.
+            description_vi: Biết ai thắng mà không cần chơi.
+            problems:
+              [NIM, NIM_FIRST_MOVE, STAIRCASE_NIM, SUBTRACTION_GAME, SPLIT_HEAPS,
+               CUT_THE_BRANCHES]
+          - slug: modular-equations
+            title: Advanced number theory
+            title_vi: Số học nâng cao
+            description: Join several remainders into one.
+            description_vi: Gộp nhiều số dư thành một.
+            problems:
+              [TWO_COINS, LINEAR_CONGRUENCE, LUCAS_BINOMIAL, CHINESE_REMAINDER, DISCRETE_LOG,
+               MODULAR_ROOT]
+          - slug: group-theory
+            title: Group theory
+            title_vi: Lý thuyết nhóm
+            description: Count things that look the same after turning them.
+            description_vi: Đếm những thứ trông giống nhau sau khi xoay.
+            problems:
+              [SHUFFLE_POWER, SHUFFLE_ORDER, TURNED_TILES, BRACELETS, FIFTEEN_PUZZLE,
+               NECKLACES]
+          - slug: linear-algebra
+            title: Linear algebra
+            title_vi: Đại số tuyến tính
+            description: Gaussian elimination, here with bits instead of fractions.
+            description_vi: Phép khử Gauss, ở đây dùng bit thay cho phân số.
+            problems:
+              [DETERMINANT, XOR_BASIS, LINEAR_SYSTEM, LIGHTS_OUT, COUNT_SPANNING_TREES,
+               KTH_XOR]
+          - slug: polynomials
+            title: Polynomials
+            title_vi: Đa thức
+            description: Multiply long polynomials with a fast transform.
+            description_vi: Nhân các đa thức dài bằng phép biến đổi nhanh.
+            problems:
+              [HUGE_PRODUCT, POLYNOMIAL_PRODUCT, SUM_COUNTS, BEST_SHIFT, WILDCARD_SEARCH,
+               PRODUCTS_OF_K]

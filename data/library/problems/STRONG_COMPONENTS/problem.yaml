@@ -1,0 +1,8 @@
+code: STRONG_COMPONENTS
+title: There and back again
+title_vi: Đi rồi quay lại
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, scc]
+sample_count: 2

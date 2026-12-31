@@ -1,0 +1,8 @@
+code: BITS_TO_FLIP
+title: "How many bits differ?"
+title_vi: "Khác nhau bao nhiêu bit?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bits]
+sample_count: 2

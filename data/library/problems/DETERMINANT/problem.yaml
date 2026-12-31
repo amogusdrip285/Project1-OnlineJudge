@@ -1,0 +1,8 @@
+code: DETERMINANT
+title: Determinant
+title_vi: Định thức
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [linear-algebra, matrices]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: ELECTRICITY_BILL
+title: Electricity bill
+title_vi: Hoá đơn tiền điện
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [basics, conditionals]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: PANGRAM
+title: All 26 letters
+title_vi: Đủ 26 chữ cái
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings]
+sample_count: 2

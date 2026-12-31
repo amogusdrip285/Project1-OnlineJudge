@@ -1,0 +1,8 @@
+code: DISCRETE_LOG
+title: Which power is it?
+title_vi: Đó là luỹ thừa bậc mấy?
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, meet-in-the-middle]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: MODE_IN_RANGE
+title: The most common value in a range
+title_vi: Giá trị phổ biến nhất trong đoạn
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sqrt-decomposition]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: CHOOSE_PROJECTS
+title: Projects and machines
+title_vi: Dự án và máy móc
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [flow, graphs]
+sample_count: 2

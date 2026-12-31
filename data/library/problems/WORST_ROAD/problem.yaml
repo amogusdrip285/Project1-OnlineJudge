@@ -1,0 +1,8 @@
+code: WORST_ROAD
+title: The steepest road on the way
+title_vi: Con đường dốc nhất trên hành trình
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [lca, trees]
+sample_count: 1

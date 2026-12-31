@@ -1,0 +1,8 @@
+code: DIGIT_SUM
+title: Sum of the digits
+title_vi: Tổng các chữ số
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [loops, math]
+sample_count: 2

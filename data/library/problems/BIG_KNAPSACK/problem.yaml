@@ -1,0 +1,8 @@
+code: BIG_KNAPSACK
+title: Knapsack for heavy items
+title_vi: Cái túi với đồ vật nặng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

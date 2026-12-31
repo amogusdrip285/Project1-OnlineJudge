@@ -1,0 +1,8 @@
+code: EQUAL_OR_NOT
+title: "Can all of this be true?"
+title_vi: "Tất cả có thể đúng không?"
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dsu, graphs]
+sample_count: 2

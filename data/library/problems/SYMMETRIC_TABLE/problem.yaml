@@ -1,0 +1,8 @@
+code: SYMMETRIC_TABLE
+title: A mirror in the diagonal
+title_vi: Gương trên đường chéo
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids]
+sample_count: 2

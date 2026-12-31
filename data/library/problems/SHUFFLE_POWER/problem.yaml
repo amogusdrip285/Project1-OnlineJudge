@@ -1,0 +1,8 @@
+code: SHUFFLE_POWER
+title: After k shuffles
+title_vi: Sau k lần xáo bài
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [group-theory, permutations]
+sample_count: 2

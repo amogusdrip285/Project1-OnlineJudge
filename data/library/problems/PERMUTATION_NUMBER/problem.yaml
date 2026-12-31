@@ -1,0 +1,8 @@
+code: PERMUTATION_NUMBER
+title: Position in the list
+title_vi: Vị trí trong danh sách hoán vị
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [permutations, combinatorics]
+sample_count: 2

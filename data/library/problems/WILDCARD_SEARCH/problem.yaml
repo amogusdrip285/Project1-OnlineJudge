@@ -1,0 +1,8 @@
+code: WILDCARD_SEARCH
+title: Find the text with gaps
+title_vi: Tìm mẫu có chỗ trống
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [polynomials, strings]
+sample_count: 3

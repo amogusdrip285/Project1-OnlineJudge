@@ -1,0 +1,8 @@
+code: MAX_TIMES_MIN
+title: Largest times smallest
+title_vi: Lớn nhất nhân nhỏ nhất
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [divide-and-conquer, prefix-sums]
+sample_count: 2

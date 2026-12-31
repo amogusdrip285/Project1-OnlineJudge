@@ -1,0 +1,8 @@
+code: SUM_COUNTS
+title: How often does each sum occur?
+title_vi: Mỗi tổng xuất hiện bao nhiêu lần?
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [polynomials]
+sample_count: 2

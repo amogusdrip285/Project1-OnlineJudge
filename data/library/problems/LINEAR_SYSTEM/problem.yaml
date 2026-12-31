@@ -1,0 +1,8 @@
+code: LINEAR_SYSTEM
+title: Many equations
+title_vi: Nhiều phương trình
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [linear-algebra, matrices]
+sample_count: 3

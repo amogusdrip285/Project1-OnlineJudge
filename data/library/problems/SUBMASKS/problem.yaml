@@ -1,0 +1,8 @@
+code: SUBMASKS
+title: Shopping from many lists
+title_vi: Danh sách mua sắm
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bits, dp]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: REPEATED_DIGIT
+title: The number 777…7
+title_vi: Số 777…7
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [math]
+sample_count: 2

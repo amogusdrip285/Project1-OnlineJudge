@@ -1,0 +1,8 @@
+code: ALL_PAIRS
+title: Distances between all towns
+title_vi: Khoảng cách giữa mọi thị trấn
+level: medium
+time_limit_ms: 4000
+memory_limit_mb: 256
+tags: [graphs, shortest-paths]
+sample_count: 2

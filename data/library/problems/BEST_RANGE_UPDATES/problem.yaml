@@ -1,0 +1,8 @@
+code: BEST_RANGE_UPDATES
+title: Best range with changes
+title_vi: Đoạn tốt nhất khi có thay đổi
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [segment-tree, divide-and-conquer]
+sample_count: 1

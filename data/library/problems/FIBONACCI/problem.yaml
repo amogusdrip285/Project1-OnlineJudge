@@ -1,0 +1,8 @@
+code: FIBONACCI
+title: Huge Fibonacci numbers
+title_vi: Số Fibonacci khổng lồ
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [matrices, math]
+sample_count: 2

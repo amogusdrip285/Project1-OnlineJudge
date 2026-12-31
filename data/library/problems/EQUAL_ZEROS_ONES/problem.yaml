@@ -1,0 +1,8 @@
+code: EQUAL_ZEROS_ONES
+title: As many boys as girls
+title_vi: Số nam bằng số nữ
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [prefix-sums, maps]
+sample_count: 2

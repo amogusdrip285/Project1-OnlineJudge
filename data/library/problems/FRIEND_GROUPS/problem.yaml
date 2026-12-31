@@ -1,0 +1,8 @@
+code: FRIEND_GROUPS
+title: Groups of friends
+title_vi: Nhóm bạn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dsu, graphs]
+sample_count: 2

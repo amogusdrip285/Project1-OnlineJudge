@@ -1,0 +1,8 @@
+code: CATALAN_BRACKETS
+title: How many bracket rows?
+title_vi: Có bao nhiêu dãy ngoặc đúng?
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, math]
+sample_count: 2

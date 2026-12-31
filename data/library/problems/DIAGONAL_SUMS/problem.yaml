@@ -1,0 +1,8 @@
+code: DIAGONAL_SUMS
+title: Two diagonals
+title_vi: Hai đường chéo
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids]
+sample_count: 2

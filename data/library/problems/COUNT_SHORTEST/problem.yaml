@@ -1,0 +1,8 @@
+code: COUNT_SHORTEST
+title: How many shortest routes?
+title_vi: Có bao nhiêu đường đi ngắn nhất?
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [shortest-paths, graphs]
+sample_count: 2

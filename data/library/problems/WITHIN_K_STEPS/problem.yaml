@@ -1,0 +1,8 @@
+code: WITHIN_K_STEPS
+title: Friends of friends of friends
+title_vi: Bạn của bạn của bạn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, rerooting, dp]
+sample_count: 2

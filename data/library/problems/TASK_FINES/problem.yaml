@@ -1,0 +1,8 @@
+code: TASK_FINES
+title: The best order of tasks
+title_vi: Thứ tự làm việc tốt nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, bits]
+sample_count: 2

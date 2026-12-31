@@ -1,0 +1,8 @@
+code: SINGLE_NUMBER
+title: The odd one out
+title_vi: Số lẻ loi
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [bits, arrays]
+sample_count: 2

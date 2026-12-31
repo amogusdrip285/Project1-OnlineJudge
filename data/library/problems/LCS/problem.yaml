@@ -1,0 +1,8 @@
+code: LCS
+title: Longest common subsequence
+title_vi: Dãy con chung dài nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, strings]
+sample_count: 2

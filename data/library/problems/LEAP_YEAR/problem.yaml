@@ -1,0 +1,8 @@
+code: LEAP_YEAR
+title: Leap year
+title_vi: Năm nhuận
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [basics, conditionals]
+sample_count: 3

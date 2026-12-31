@@ -1,0 +1,8 @@
+code: TRAIN_PLATFORMS
+title: Train platforms
+title_vi: Sân ga
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [greedy, sorting]
+sample_count: 2

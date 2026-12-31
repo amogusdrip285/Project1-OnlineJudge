@@ -1,0 +1,8 @@
+code: BINARY_TO_DECIMAL
+title: From binary to decimal
+title_vi: Từ nhị phân sang thập phân
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings, math]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: BUSIEST_ROAD
+title: "How many trucks on each road?"
+title_vi: "Mỗi con đường có bao nhiêu xe?"
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, lca, difference-arrays]
+sample_count: 1

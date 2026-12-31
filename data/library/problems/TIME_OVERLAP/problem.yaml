@@ -1,0 +1,8 @@
+code: TIME_OVERLAP
+title: "Do we meet at the pool?"
+title_vi: "Có gặp nhau ở hồ bơi không?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [conditionals]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: POSTFIX
+title: Calculator without brackets
+title_vi: Máy tính không cần ngoặc
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [stacks, strings]
+sample_count: 2

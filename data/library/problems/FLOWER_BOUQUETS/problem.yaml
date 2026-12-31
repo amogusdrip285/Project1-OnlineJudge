@@ -1,0 +1,8 @@
+code: FLOWER_BOUQUETS
+title: Bouquets from one row
+title_vi: Những bó hoa
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search]
+sample_count: 2

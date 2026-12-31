@@ -1,0 +1,8 @@
+code: MOD_POW
+title: Fast power
+title_vi: Luỹ thừa nhanh
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [number-theory, math]
+sample_count: 1

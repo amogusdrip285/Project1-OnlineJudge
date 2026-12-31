@@ -1,0 +1,8 @@
+code: PASSWORD_CHECK
+title: "Is the password strong?"
+title_vi: "Mật khẩu có đủ mạnh không?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings, conditionals]
+sample_count: 2

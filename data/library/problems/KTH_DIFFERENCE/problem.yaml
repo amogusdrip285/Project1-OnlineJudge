@@ -1,0 +1,8 @@
+code: KTH_DIFFERENCE
+title: The k-th smallest difference
+title_vi: Hiệu nhỏ thứ k
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, two-pointers]
+sample_count: 2

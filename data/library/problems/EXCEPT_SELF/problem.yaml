@@ -1,0 +1,8 @@
+code: EXCEPT_SELF
+title: The product of all others
+title_vi: Tích của các số còn lại
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [prefix-sums, math]
+sample_count: 2

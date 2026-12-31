@@ -1,0 +1,8 @@
+code: TWO_CIRCLES
+title: Two circles
+title_vi: Hai đường tròn
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [geometry]
+sample_count: 1

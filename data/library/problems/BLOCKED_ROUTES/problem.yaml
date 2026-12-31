@@ -1,0 +1,8 @@
+code: BLOCKED_ROUTES
+title: Routes around the potholes
+title_vi: Đường đi tránh ổ gà
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, math]
+sample_count: 2

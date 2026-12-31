@@ -1,0 +1,8 @@
+code: RECTANGLE_UNION
+title: Area covered by posters
+title_vi: Diện tích áp phích
+level: hard
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [sweep-line, segment-tree]
+sample_count: 2

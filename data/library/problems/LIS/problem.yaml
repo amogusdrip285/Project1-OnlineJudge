@@ -1,0 +1,8 @@
+code: LIS
+title: Longest increasing subsequence
+title_vi: Dãy con tăng dài nhất
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [dp, binary-search]
+sample_count: 2

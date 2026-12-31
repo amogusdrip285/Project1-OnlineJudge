@@ -1,0 +1,8 @@
+code: TOTIENT
+title: "How many have nothing in common?"
+title_vi: "Bao nhiêu số nguyên tố cùng nhau?"
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory]
+sample_count: 1

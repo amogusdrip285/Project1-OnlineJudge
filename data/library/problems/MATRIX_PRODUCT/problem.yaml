@@ -1,0 +1,8 @@
+code: MATRIX_PRODUCT
+title: Multiply two matrices
+title_vi: Nhân hai ma trận
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids, matrices]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: CHOOSE_TEAM
+title: All possible teams
+title_vi: Mọi cách chọn đội
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [backtracking, recursion]
+sample_count: 2

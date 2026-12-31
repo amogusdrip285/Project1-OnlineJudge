@@ -1,0 +1,8 @@
+code: ALL_BRACKETS
+title: All bracket rows
+title_vi: Mọi dãy ngoặc đúng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [backtracking, recursion]
+sample_count: 2

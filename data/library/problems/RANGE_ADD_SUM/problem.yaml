@@ -1,0 +1,8 @@
+code: RANGE_ADD_SUM
+title: Range add, range sum
+title_vi: Cộng đoạn, tính tổng đoạn
+level: hard
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [segment-tree]
+sample_count: 2

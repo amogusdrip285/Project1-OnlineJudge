@@ -1,0 +1,8 @@
+code: SUBTREE_COLORS
+title: Colours below
+title_vi: Màu trong cây con
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, small-to-large]
+sample_count: 2

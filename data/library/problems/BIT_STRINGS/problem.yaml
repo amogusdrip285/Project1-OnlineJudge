@@ -1,0 +1,8 @@
+code: BIT_STRINGS
+title: All rows of 0 and 1
+title_vi: Mọi dãy 0 và 1
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [recursion, backtracking]
+sample_count: 2

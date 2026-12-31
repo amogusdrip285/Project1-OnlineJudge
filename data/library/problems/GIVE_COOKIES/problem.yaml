@@ -1,0 +1,8 @@
+code: GIVE_COOKIES
+title: Cookies for the children
+title_vi: Bánh cho các bạn nhỏ
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting, greedy]
+sample_count: 2

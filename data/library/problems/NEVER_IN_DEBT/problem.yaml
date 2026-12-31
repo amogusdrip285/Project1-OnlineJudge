@@ -1,0 +1,8 @@
+code: NEVER_IN_DEBT
+title: Never into debt
+title_vi: Không bao giờ mắc nợ
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, math]
+sample_count: 2

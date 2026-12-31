@@ -1,0 +1,8 @@
+code: GOLDBACH
+title: Two primes for an even number
+title_vi: Hai số nguyên tố cho một số chẵn
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory]
+sample_count: 1

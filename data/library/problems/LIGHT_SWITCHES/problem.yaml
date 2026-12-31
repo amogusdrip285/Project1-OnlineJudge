@@ -1,0 +1,8 @@
+code: LIGHT_SWITCHES
+title: A long corridor
+title_vi: Hành lang dài
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [difference-arrays]
+sample_count: 1

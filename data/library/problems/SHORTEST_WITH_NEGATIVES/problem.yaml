@@ -1,0 +1,8 @@
+code: SHORTEST_WITH_NEGATIVES
+title: Enough profit, quickly
+title_vi: Đủ lãi càng nhanh càng tốt
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [queues, prefix-sums]
+sample_count: 2

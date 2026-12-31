@@ -1,0 +1,8 @@
+code: LEAF_PATHS
+title: Farthest leaf
+title_vi: Chiếc lá xa nhất
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, bfs-dfs]
+sample_count: 2

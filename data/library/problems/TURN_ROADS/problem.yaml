@@ -1,0 +1,8 @@
+code: TURN_ROADS
+title: Turn the one-way signs
+title_vi: Đổi chiều đường một chiều
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bfs-dfs, graphs]
+sample_count: 2

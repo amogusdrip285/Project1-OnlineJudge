@@ -1,0 +1,8 @@
+code: MEETING_POINT
+title: "Where should we meet?"
+title_vi: "Gặp nhau ở đâu?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting, math]
+sample_count: 2

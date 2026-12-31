@@ -1,0 +1,8 @@
+code: ESCAPE_ROUTES
+title: "Everybody out!"
+title_vi: Mọi người cùng thoát ra
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [flow, graphs, grids]
+sample_count: 2

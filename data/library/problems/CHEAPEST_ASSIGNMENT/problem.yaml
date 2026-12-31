@@ -1,0 +1,8 @@
+code: CHEAPEST_ASSIGNMENT
+title: The cheapest team plan
+title_vi: Phân công rẻ nhất
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, matching]
+sample_count: 2

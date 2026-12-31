@@ -1,0 +1,8 @@
+code: BINOMIAL
+title: Binomial coefficients
+title_vi: Hệ số nhị thức
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, number-theory]
+sample_count: 1

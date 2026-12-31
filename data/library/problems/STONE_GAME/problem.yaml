@@ -1,0 +1,8 @@
+code: STONE_GAME
+title: Taking from both ends
+title_vi: Lấy từ hai đầu
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, games]
+sample_count: 2

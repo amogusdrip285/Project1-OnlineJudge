@@ -1,0 +1,8 @@
+code: CUT_ROPES
+title: Pieces of rope
+title_vi: Cắt dây
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: DISTINCT_VALUES
+title: Distinct values
+title_vi: Số giá trị khác nhau
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [sorting, arrays]
+sample_count: 2

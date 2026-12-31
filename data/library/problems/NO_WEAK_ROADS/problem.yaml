@@ -1,0 +1,8 @@
+code: NO_WEAK_ROADS
+title: A network without weak points
+title_vi: Mạng lưới không điểm yếu
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, bridges, trees]
+sample_count: 2

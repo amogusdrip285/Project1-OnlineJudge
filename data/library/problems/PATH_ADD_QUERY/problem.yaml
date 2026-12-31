@@ -1,0 +1,8 @@
+code: PATH_ADD_QUERY
+title: Raise a whole path
+title_vi: Tăng cả một đường đi
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [heavy-light, segment-tree, trees]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: SECONDS_TO_TIME
+title: Seconds on a stopwatch
+title_vi: Đồng hồ bấm giờ
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [basics, math]
+sample_count: 2

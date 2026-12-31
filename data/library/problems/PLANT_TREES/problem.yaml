@@ -1,0 +1,8 @@
+code: PLANT_TREES
+title: Exactly k trees
+title_vi: Đúng k cái cây
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, dp-optimization, greedy]
+sample_count: 2

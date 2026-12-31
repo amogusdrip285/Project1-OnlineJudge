@@ -1,0 +1,8 @@
+code: RANGE_MIN_UPDATE
+title: Minimum with updates
+title_vi: Giá trị nhỏ nhất có cập nhật
+level: medium
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [segment-tree]
+sample_count: 2

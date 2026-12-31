@@ -1,0 +1,8 @@
+code: CHOOSE_COURSES
+title: Courses that build on others
+title_vi: Môn học có môn tiên quyết
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, dp]
+sample_count: 2

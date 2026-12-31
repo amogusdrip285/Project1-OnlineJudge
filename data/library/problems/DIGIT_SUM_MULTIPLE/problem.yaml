@@ -1,0 +1,8 @@
+code: DIGIT_SUM_MULTIPLE
+title: Digit sums of giant numbers
+title_vi: Tổng chữ số của số khổng lồ
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [digit-dp, dp]
+sample_count: 2

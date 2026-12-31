@@ -1,0 +1,8 @@
+code: ONLY_ONE_ORDER
+title: "Is the ranking clear?"
+title_vi: "Thứ hạng đã rõ ràng chưa?"
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, topological-sort]
+sample_count: 2

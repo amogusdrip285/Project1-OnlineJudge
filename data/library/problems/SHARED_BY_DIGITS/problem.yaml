@@ -1,0 +1,8 @@
+code: SHARED_BY_DIGITS
+title: Numbers that suit their digits
+title_vi: Số chia hết cho các chữ số của mình
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [digit-dp, dp, number-theory]
+sample_count: 1

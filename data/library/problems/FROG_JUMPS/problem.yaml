@@ -1,0 +1,8 @@
+code: FROG_JUMPS
+title: The frog on the stones
+title_vi: Chú ếch trên những hòn đá
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

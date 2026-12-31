@@ -1,0 +1,8 @@
+code: COUNT_IN_RANGE
+title: "How many in the range?"
+title_vi: "Có bao nhiêu số trong khoảng?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, sorting]
+sample_count: 2

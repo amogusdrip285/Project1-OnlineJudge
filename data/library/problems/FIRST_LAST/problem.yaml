@@ -1,0 +1,8 @@
+code: FIRST_LAST
+title: First and last position
+title_vi: Vị trí đầu và cuối
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, arrays]
+sample_count: 1

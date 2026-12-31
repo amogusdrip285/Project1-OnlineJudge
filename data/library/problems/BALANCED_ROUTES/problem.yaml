@@ -1,0 +1,8 @@
+code: BALANCED_ROUTES
+title: As many black as white
+title_vi: Đen trắng bằng nhau
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, centroid]
+sample_count: 2

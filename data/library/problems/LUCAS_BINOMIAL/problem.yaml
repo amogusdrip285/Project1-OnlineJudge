@@ -1,0 +1,8 @@
+code: LUCAS_BINOMIAL
+title: Huge numbers, small prime
+title_vi: Số rất lớn, số nguyên tố nhỏ
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, combinatorics]
+sample_count: 1

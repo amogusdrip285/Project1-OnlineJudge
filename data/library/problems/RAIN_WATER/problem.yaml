@@ -1,0 +1,8 @@
+code: RAIN_WATER
+title: Water after the rain
+title_vi: Nước đọng sau mưa
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [prefix-sums]
+sample_count: 2

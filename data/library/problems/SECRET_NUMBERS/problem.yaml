@@ -1,0 +1,8 @@
+code: SECRET_NUMBERS
+title: A code without spaces
+title_vi: Mật mã không có dấu cách
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, strings]
+sample_count: 3

@@ -1,0 +1,8 @@
+code: IS_PRIME
+title: "Prime or not?"
+title_vi: "Có phải số nguyên tố không?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [loops, number-theory]
+sample_count: 1

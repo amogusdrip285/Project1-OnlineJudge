@@ -1,0 +1,8 @@
+code: TURNED_TILES
+title: Tiles that can be turned
+title_vi: Những viên gạch xoay được
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [combinatorics, math]
+sample_count: 3

@@ -1,0 +1,8 @@
+code: SUBTREE_SIZES
+title: Team sizes
+title_vi: Số cấp dưới
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, bfs-dfs]
+sample_count: 2

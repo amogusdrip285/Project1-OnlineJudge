@@ -1,0 +1,8 @@
+code: LONGEST_REPEAT
+title: The longest repeated part
+title_vi: Đoạn lặp lại dài nhất
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings, hashing, binary-search]
+sample_count: 2

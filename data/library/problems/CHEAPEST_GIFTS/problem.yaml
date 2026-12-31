@@ -1,0 +1,8 @@
+code: CHEAPEST_GIFTS
+title: Cheap gifts, enough value
+title_vi: Quà rẻ mà đủ giá trị
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

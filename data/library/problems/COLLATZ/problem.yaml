@@ -1,0 +1,8 @@
+code: COLLATZ
+title: The 3n + 1 sequence
+title_vi: Dãy 3n + 1
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [loops, math]
+sample_count: 2

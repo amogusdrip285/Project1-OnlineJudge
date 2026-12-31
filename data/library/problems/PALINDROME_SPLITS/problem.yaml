@@ -1,0 +1,8 @@
+code: PALINDROME_SPLITS
+title: Cut into palindromes
+title_vi: Cắt thành các xâu đối xứng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [backtracking, strings]
+sample_count: 2

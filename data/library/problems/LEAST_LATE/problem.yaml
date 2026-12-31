@@ -1,0 +1,8 @@
+code: LEAST_LATE
+title: Homework and deadlines
+title_vi: Bài tập và hạn nộp
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting, greedy]
+sample_count: 2

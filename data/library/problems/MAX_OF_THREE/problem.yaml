@@ -1,0 +1,8 @@
+code: MAX_OF_THREE
+title: The largest of three
+title_vi: Số lớn nhất trong ba số
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [basics, conditionals]
+sample_count: 2

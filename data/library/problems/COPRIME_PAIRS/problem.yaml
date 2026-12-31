@@ -1,0 +1,8 @@
+code: COPRIME_PAIRS
+title: Pairs without a common divisor
+title_vi: Cặp số nguyên tố cùng nhau
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, combinatorics]
+sample_count: 2

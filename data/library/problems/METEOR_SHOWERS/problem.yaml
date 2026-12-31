@@ -1,0 +1,8 @@
+code: METEOR_SHOWERS
+title: Collecting stardust
+title_vi: Thu gom bụi sao
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [parallel-binary-search, fenwick-tree]
+sample_count: 1

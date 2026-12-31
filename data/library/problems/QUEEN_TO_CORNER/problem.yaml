@@ -1,0 +1,8 @@
+code: QUEEN_TO_CORNER
+title: Move the queen to the corner
+title_vi: Đưa quân hậu về góc
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [games, dp]
+sample_count: 1

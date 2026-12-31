@@ -1,0 +1,8 @@
+code: SNAKES_AND_LADDERS
+title: Snakes and ladders
+title_vi: Rắn và thang
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, bfs-dfs]
+sample_count: 3

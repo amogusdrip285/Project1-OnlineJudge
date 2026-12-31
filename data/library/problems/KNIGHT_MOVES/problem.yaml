@@ -1,0 +1,8 @@
+code: KNIGHT_MOVES
+title: Knight moves
+title_vi: Quân mã đi tuần
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bfs-dfs, grids]
+sample_count: 2

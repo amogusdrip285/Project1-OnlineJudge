@@ -1,0 +1,8 @@
+code: A_PLUS_B
+title: A plus B
+title_vi: A cộng B
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [basics, math]
+sample_count: 2

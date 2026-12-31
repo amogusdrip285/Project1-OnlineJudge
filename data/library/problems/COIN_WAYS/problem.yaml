@@ -1,0 +1,8 @@
+code: COIN_WAYS
+title: Ways to pay
+title_vi: Số cách trả tiền
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

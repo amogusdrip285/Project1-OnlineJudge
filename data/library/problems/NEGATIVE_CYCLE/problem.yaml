@@ -1,0 +1,8 @@
+code: NEGATIVE_CYCLE
+title: Endless profit
+title_vi: Lợi nhuận vô tận
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [shortest-paths, graphs]
+sample_count: 2

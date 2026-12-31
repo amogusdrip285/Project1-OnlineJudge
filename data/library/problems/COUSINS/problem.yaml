@@ -1,0 +1,8 @@
+code: COUSINS
+title: Counting cousins
+title_vi: Đếm anh chị em họ
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [small-to-large, euler-tour, trees]
+sample_count: 1

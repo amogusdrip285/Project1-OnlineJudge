@@ -1,0 +1,8 @@
+code: ROOMS_AND_DOORS
+title: "How many groups of rooms?"
+title_vi: "Có bao nhiêu nhóm phòng?"
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, bfs-dfs]
+sample_count: 2

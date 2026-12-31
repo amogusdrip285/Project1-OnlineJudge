@@ -1,0 +1,8 @@
+code: LONGEST_PALINDROME
+title: Longest palindrome in a word
+title_vi: Đoạn đối xứng dài nhất
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings, hashing]
+sample_count: 2

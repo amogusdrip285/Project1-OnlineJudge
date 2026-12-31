@@ -1,0 +1,8 @@
+code: PERFECT_NUMBER
+title: Perfect numbers
+title_vi: Số hoàn hảo
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [loops, number-theory]
+sample_count: 3

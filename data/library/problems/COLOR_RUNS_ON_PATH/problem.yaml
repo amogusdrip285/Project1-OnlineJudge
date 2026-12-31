@@ -1,0 +1,8 @@
+code: COLOR_RUNS_ON_PATH
+title: Colour changes on the way
+title_vi: Đổi màu trên đường đi
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, heavy-light, segment-tree]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: KTH_ON_ROUTE
+title: The k-th village on the way
+title_vi: Ngôi làng thứ k trên đường
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, lca]
+sample_count: 1

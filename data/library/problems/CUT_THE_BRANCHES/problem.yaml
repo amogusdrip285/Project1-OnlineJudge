@@ -1,0 +1,8 @@
+code: CUT_THE_BRANCHES
+title: "The gardener's game"
+title_vi: Trò chơi của người làm vườn
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [games, trees]
+sample_count: 2

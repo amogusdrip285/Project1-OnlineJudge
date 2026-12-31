@@ -1,0 +1,8 @@
+code: FIRST_CONNECTED
+title: "When were they connected?"
+title_vi: "Nối với nhau từ khi nào?"
+level: hard
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [parallel-binary-search, dsu]
+sample_count: 2

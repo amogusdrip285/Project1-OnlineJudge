@@ -1,0 +1,8 @@
+code: POP_THE_BALLOONS
+title: Popping balloons
+title_vi: Chọc bóng bay
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

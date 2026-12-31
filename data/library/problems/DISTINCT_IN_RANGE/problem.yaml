@@ -1,0 +1,8 @@
+code: DISTINCT_IN_RANGE
+title: Different values in a range
+title_vi: Số giá trị khác nhau trong đoạn
+level: hard
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [sqrt-decomposition]
+sample_count: 2

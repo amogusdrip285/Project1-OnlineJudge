@@ -1,0 +1,8 @@
+code: GROWING_CITY
+title: The growing city
+title_vi: Thành phố lớn dần
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dsu, graphs]
+sample_count: 1

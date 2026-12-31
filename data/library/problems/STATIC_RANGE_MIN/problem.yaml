@@ -1,0 +1,8 @@
+code: STATIC_RANGE_MIN
+title: Minimum of a range
+title_vi: Giá trị nhỏ nhất của đoạn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sparse-table]
+sample_count: 2

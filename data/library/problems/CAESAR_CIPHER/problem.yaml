@@ -1,0 +1,8 @@
+code: CAESAR_CIPHER
+title: Caesar cipher
+title_vi: Mật mã Caesar
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [strings]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: DIVISOR_SUMS
+title: Sum of divisors, many times
+title_vi: Tổng các ước, nhiều câu hỏi
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, math]
+sample_count: 1

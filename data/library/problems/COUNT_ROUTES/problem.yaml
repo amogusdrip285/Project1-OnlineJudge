@@ -1,0 +1,8 @@
+code: COUNT_ROUTES
+title: Counting routes downhill
+title_vi: Đếm đường xuống dốc
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [topological-sort, dp, graphs]
+sample_count: 2

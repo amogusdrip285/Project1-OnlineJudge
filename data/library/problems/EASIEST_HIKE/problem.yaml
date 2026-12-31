@@ -1,0 +1,8 @@
+code: EASIEST_HIKE
+title: Climbing as little as possible
+title_vi: Leo ít nhất có thể
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, shortest-paths]
+sample_count: 2

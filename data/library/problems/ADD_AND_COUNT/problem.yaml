@@ -1,0 +1,8 @@
+code: ADD_AND_COUNT
+title: Raise and count
+title_vi: Tăng điểm rồi đếm
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sqrt-decomposition]
+sample_count: 1

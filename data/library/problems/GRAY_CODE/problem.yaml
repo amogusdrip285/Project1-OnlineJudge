@@ -1,0 +1,8 @@
+code: GRAY_CODE
+title: One light at a time
+title_vi: Mỗi lần một bóng đèn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [recursion, bits]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: TRANSPOSE
+title: Rows become columns
+title_vi: Đổi hàng thành cột
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [arrays, grids]
+sample_count: 2

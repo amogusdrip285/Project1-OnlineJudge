@@ -1,0 +1,8 @@
+code: PRIME_FACTORS
+title: Prime factors
+title_vi: Phân tích thừa số nguyên tố
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [number-theory]
+sample_count: 2

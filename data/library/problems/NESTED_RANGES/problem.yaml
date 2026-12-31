@@ -1,0 +1,8 @@
+code: NESTED_RANGES
+title: Boxes inside boxes
+title_vi: Đoạn nằm trong đoạn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sweep-line, fenwick-tree]
+sample_count: 2

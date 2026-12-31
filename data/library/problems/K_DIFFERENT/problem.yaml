@@ -1,0 +1,8 @@
+code: K_DIFFERENT
+title: At most k kinds of fruit
+title_vi: Nhiều nhất k loại quả
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [two-pointers, maps]
+sample_count: 2

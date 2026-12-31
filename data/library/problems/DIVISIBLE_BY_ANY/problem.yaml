@@ -1,0 +1,8 @@
+code: DIVISIBLE_BY_ANY
+title: Divisible by at least one
+title_vi: Chia hết cho ít nhất một số
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [combinatorics, number-theory]
+sample_count: 2

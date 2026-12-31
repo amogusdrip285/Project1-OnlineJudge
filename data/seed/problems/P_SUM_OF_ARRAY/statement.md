@@ -9,14 +9,3 @@ The sum of the `n` integers.
 
 > The sum can reach 10^14: use a 64-bit integer. With large inputs, read fast
 > (`ios::sync_with_stdio(false)` in C++, `sys.stdin.buffer.read()` in Python).
-
-### Example
-Input:
-```
-5
-1 2 3 4 5
-```
-Output:
-```
-15
-```

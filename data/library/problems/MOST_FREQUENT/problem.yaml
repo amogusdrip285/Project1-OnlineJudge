@@ -1,0 +1,8 @@
+code: MOST_FREQUENT
+title: The most common number
+title_vi: Số xuất hiện nhiều nhất
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [arrays]
+sample_count: 2

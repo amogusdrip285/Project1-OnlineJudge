@@ -1,0 +1,8 @@
+code: LEAVING_CIRCLE
+title: Taking from the line
+title_vi: Lấy ra khỏi hàng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [segment-tree]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: PLACE_ROUTERS
+title: Placing routers
+title_vi: Đặt bộ phát Wi-Fi
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, greedy]
+sample_count: 2

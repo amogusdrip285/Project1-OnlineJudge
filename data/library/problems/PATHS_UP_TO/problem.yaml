@@ -1,0 +1,8 @@
+code: PATHS_UP_TO
+title: All pairs within reach
+title_vi: Mọi cặp trong tầm với
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, centroid]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: TREE_COLORINGS
+title: Black and white houses
+title_vi: Nhà đen và nhà trắng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, dp, combinatorics]
+sample_count: 2

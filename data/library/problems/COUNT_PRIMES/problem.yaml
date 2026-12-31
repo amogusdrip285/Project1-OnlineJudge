@@ -1,0 +1,8 @@
+code: COUNT_PRIMES
+title: Counting primes
+title_vi: Đếm số nguyên tố
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, prefix-sums]
+sample_count: 1

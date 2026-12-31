@@ -1,0 +1,8 @@
+code: SUBTREE_SUM
+title: Bonus for the department
+title_vi: Tổng lương phòng ban
+level: hard
+time_limit_ms: 3000
+memory_limit_mb: 256
+tags: [trees, euler-tour, segment-tree]
+sample_count: 2

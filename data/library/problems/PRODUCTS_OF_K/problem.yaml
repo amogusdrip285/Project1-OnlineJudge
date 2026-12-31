@@ -1,0 +1,8 @@
+code: PRODUCTS_OF_K
+title: All products of k numbers
+title_vi: Mọi tích của k số
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [polynomials, divide-and-conquer, combinatorics]
+sample_count: 2

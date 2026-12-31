@@ -1,0 +1,8 @@
+code: TWO_COINS
+title: Paying with two coins
+title_vi: Trả tiền bằng hai loại xu
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, math]
+sample_count: 1

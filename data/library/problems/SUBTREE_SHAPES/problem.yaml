@@ -1,0 +1,8 @@
+code: SUBTREE_SHAPES
+title: "How many different shapes?"
+title_vi: "Có bao nhiêu hình dạng khác nhau?"
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [hashing, trees]
+sample_count: 2

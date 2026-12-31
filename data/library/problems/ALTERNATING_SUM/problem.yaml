@@ -1,0 +1,8 @@
+code: ALTERNATING_SUM
+title: Plus, minus, plus, minus
+title_vi: Cộng, trừ, cộng, trừ
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [segment-tree]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: NIM
+title: Nim
+title_vi: Trò chơi Nim
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [games, bits]
+sample_count: 1

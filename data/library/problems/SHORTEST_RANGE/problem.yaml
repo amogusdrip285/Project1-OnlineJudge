@@ -1,0 +1,8 @@
+code: SHORTEST_RANGE
+title: Shortest range with a large sum
+title_vi: Đoạn ngắn nhất có tổng lớn
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [two-pointers, arrays]
+sample_count: 2

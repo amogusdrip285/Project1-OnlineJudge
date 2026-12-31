@@ -1,0 +1,8 @@
+code: BROKEN_BRIDGES
+title: Bridges that break
+title_vi: Những cây cầu bị hỏng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dsu, graphs]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: BUSIEST_DAY
+title: Busiest day
+title_vi: Ngày đông khách nhất
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [prefix-sums, arrays]
+sample_count: 2

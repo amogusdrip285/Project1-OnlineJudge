@@ -1,0 +1,8 @@
+code: NEAREST_HOSPITALS
+title: The nearest pair of hospitals
+title_vi: Cặp bệnh viện gần nhau nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, shortest-paths]
+sample_count: 2

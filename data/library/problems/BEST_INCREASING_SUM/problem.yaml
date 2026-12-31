@@ -1,0 +1,8 @@
+code: BEST_INCREASING_SUM
+title: Heaviest growing sequence
+title_vi: Dãy tăng nặng nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

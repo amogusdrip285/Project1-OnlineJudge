@@ -1,0 +1,8 @@
+code: SAFE_PLACES
+title: Paths that always end
+title_vi: Con đường luôn có điểm dừng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, topological-sort]
+sample_count: 2

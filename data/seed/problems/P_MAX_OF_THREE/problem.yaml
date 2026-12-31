@@ -1,8 +1,11 @@
 code: P_MAX_OF_THREE
 title: Week 1 - Max of three numbers
+title_vi: Tuần 1 - Số lớn nhất trong ba số
 level: easy
 time_limit_ms: 1000
 memory_limit_mb: 256
 max_points: 100
 order_index: 5
 sample_count: 1
+tags: [basics, conditionals]
+is_practice: true

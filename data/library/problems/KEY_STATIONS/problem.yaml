@@ -1,0 +1,8 @@
+code: KEY_STATIONS
+title: Stations that must stay open
+title_vi: Những nhà ga quan trọng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bridges, graphs]
+sample_count: 2

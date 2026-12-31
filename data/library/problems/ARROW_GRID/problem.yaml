@@ -1,0 +1,8 @@
+code: ARROW_GRID
+title: Follow the arrows
+title_vi: Đi theo mũi tên
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bfs-dfs, grids]
+sample_count: 2

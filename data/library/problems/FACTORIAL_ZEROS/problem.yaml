@@ -1,0 +1,8 @@
+code: FACTORIAL_ZEROS
+title: Zeros at the end of n!
+title_vi: Số chữ số 0 tận cùng của n!
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, math]
+sample_count: 2

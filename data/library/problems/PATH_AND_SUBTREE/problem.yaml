@@ -1,0 +1,8 @@
+code: PATH_AND_SUBTREE
+title: Routes and regions
+title_vi: Tuyến đường và vùng
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, heavy-light, euler-tour]
+sample_count: 1

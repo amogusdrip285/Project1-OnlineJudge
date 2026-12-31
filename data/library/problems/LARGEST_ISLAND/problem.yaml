@@ -1,0 +1,8 @@
+code: LARGEST_ISLAND
+title: The largest island
+title_vi: Hòn đảo lớn nhất
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bfs-dfs, grids]
+sample_count: 2

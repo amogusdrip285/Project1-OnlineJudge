@@ -1,0 +1,8 @@
+code: KTH_WITH_CHANGES
+title: k-th smallest with changes
+title_vi: Số nhỏ thứ k khi dãy thay đổi
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [parallel-binary-search, fenwick-tree]
+sample_count: 1

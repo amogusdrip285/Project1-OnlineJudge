@@ -1,0 +1,8 @@
+code: TEAM_BONUS
+title: A bonus for the team
+title_vi: Thưởng cho cả nhóm
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [euler-tour, segment-tree, trees]
+sample_count: 1

@@ -1,0 +1,8 @@
+code: SMALLEST_ORDER
+title: The most polite order
+title_vi: Thứ tự nhỏ nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, topological-sort, heaps]
+sample_count: 2

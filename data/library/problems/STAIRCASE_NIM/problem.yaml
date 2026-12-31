@@ -1,0 +1,8 @@
+code: STAIRCASE_NIM
+title: Coins on the stairs
+title_vi: Đồng xu trên cầu thang
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [games]
+sample_count: 1

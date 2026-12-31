@@ -1,0 +1,8 @@
+code: PAIRS_WITH_SUM
+title: Pairs with a given sum
+title_vi: Cặp số có tổng cho trước
+level: easy
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [two-pointers, sorting]
+sample_count: 2

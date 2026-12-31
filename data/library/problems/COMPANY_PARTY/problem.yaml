@@ -1,0 +1,8 @@
+code: COMPANY_PARTY
+title: Company party
+title_vi: Bữa tiệc công ty
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, dp]
+sample_count: 2

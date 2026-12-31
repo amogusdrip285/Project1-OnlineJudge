@@ -1,0 +1,8 @@
+code: SUBTRACTION_GAME
+title: Only certain numbers
+title_vi: Chỉ được lấy số lượng cho phép
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [games, dp]
+sample_count: 1

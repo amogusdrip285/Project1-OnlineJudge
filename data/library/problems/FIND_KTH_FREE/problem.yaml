@@ -1,0 +1,8 @@
+code: FIND_KTH_FREE
+title: The k-th free chair
+title_vi: Ghế trống thứ k
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [segment-tree, binary-search]
+sample_count: 1

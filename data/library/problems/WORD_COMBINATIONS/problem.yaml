@@ -1,0 +1,8 @@
+code: WORD_COMBINATIONS
+title: Text from building blocks
+title_vi: Ghép văn bản từ các từ
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trie, dp, strings]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: FARTHEST_HOUSE
+title: How far is the farthest house?
+title_vi: Ngôi nhà xa nhất cách bao xa?
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [rerooting, trees]
+sample_count: 1

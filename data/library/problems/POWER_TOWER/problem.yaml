@@ -1,0 +1,8 @@
+code: POWER_TOWER
+title: A tower of powers
+title_vi: Tháp luỹ thừa
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [math, number-theory]
+sample_count: 1

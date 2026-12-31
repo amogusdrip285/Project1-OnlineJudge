@@ -1,0 +1,8 @@
+code: MUSEUM_TOUR
+title: Visit every room
+title_vi: Đi qua mọi căn phòng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [backtracking, grids]
+sample_count: 3

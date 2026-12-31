@@ -1,0 +1,8 @@
+code: DIVISOR_GAME
+title: Subtract a divisor
+title_vi: Trừ đi một ước
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [games, dp, number-theory]
+sample_count: 1

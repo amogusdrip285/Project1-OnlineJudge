@@ -1,0 +1,8 @@
+code: RANK_IN_CLUB
+title: The k-th strongest in the club
+title_vi: Người mạnh thứ k trong câu lạc bộ
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [small-to-large, sets, dsu]
+sample_count: 1

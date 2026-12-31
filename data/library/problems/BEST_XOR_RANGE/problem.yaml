@@ -1,0 +1,8 @@
+code: BEST_XOR_RANGE
+title: Range with the largest XOR
+title_vi: Đoạn có XOR lớn nhất
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trie, bits]
+sample_count: 2

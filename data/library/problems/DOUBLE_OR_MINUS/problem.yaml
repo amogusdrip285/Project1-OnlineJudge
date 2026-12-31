@@ -1,0 +1,8 @@
+code: DOUBLE_OR_MINUS
+title: A calculator with two keys
+title_vi: Máy tính hai phím
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, bfs-dfs]
+sample_count: 2

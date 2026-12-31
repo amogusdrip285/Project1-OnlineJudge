@@ -1,0 +1,8 @@
+code: STAIRS_FAR
+title: A very long staircase
+title_vi: Cầu thang rất dài
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [matrices, dp]
+sample_count: 2

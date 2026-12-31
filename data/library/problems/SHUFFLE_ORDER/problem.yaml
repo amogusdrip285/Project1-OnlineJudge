@@ -1,0 +1,8 @@
+code: SHUFFLE_ORDER
+title: Back to the start
+title_vi: Trở lại ban đầu
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [group-theory, permutations]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: ROOT_PATH_SUM
+title: Water from the spring
+title_vi: Nước từ con suối
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, euler-tour, segment-tree]
+sample_count: 1

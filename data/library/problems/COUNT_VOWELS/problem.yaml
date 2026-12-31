@@ -1,0 +1,8 @@
+code: COUNT_VOWELS
+title: Count the vowels
+title_vi: Đếm nguyên âm
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings]
+sample_count: 2

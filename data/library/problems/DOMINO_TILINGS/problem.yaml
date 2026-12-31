@@ -1,0 +1,8 @@
+code: DOMINO_TILINGS
+title: Covering a board with dominoes
+title_vi: Lát bảng bằng domino
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bitmask-dp, dp, grids]
+sample_count: 2

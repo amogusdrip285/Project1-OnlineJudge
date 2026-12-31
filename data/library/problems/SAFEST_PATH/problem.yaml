@@ -1,0 +1,8 @@
+code: SAFEST_PATH
+title: Away from the thieves
+title_vi: Tránh xa kẻ trộm
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [grids, bfs-dfs, binary-search]
+sample_count: 2

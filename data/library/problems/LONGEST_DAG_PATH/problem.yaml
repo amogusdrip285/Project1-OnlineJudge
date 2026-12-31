@@ -1,0 +1,8 @@
+code: LONGEST_DAG_PATH
+title: Longest downhill run
+title_vi: Đường trượt tuyết dài nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, topological-sort, dp]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: RESCUE_BOATS
+title: Two in a boat
+title_vi: Hai người một thuyền
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting, two-pointers, greedy]
+sample_count: 2

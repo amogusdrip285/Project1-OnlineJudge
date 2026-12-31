@@ -1,0 +1,8 @@
+code: LONGEST_ZIGZAG
+title: Up and down
+title_vi: Lên rồi xuống
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, arrays]
+sample_count: 2

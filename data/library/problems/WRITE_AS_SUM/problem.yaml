@@ -1,0 +1,8 @@
+code: WRITE_AS_SUM
+title: Ways to write a sum
+title_vi: Các cách viết thành tổng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [backtracking, recursion]
+sample_count: 2

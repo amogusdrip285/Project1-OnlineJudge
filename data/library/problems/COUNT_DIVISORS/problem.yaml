@@ -1,0 +1,8 @@
+code: COUNT_DIVISORS
+title: How many divisors?
+title_vi: Có bao nhiêu ước?
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [loops, math]
+sample_count: 2

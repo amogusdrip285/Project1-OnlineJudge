@@ -1,0 +1,8 @@
+code: TWO_LONELY_NUMBERS
+title: Two numbers without a partner
+title_vi: Hai số không có bạn cặp
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bits]
+sample_count: 2

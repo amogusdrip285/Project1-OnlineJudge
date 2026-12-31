@@ -1,0 +1,8 @@
+code: JOSEPHUS
+title: Josephus problem
+title_vi: Bài toán Josephus
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [recursion, math]
+sample_count: 2

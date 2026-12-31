@@ -1,0 +1,8 @@
+code: NEXT_PERMUTATION
+title: Next permutation
+title_vi: Hoán vị kế tiếp
+level: medium
+time_limit_ms: 1000
+memory_limit_mb: 256
+tags: [permutations]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: LINEAR_CONGRUENCE
+title: The clock with a jump
+title_vi: Chiếc đồng hồ nhảy bước
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [number-theory, math]
+sample_count: 1

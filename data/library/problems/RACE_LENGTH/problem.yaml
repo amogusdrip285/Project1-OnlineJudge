@@ -1,0 +1,8 @@
+code: RACE_LENGTH
+title: A race of exactly k kilometres
+title_vi: Cuộc đua dài đúng k ki-lô-mét
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [trees, centroid]
+sample_count: 2

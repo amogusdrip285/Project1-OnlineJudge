@@ -1,0 +1,8 @@
+code: COIN_CHANGE
+title: Fewest coins
+title_vi: Ít đồng xu nhất
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp]
+sample_count: 2

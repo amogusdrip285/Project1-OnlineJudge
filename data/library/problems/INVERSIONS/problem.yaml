@@ -1,0 +1,8 @@
+code: INVERSIONS
+title: Counting inversions
+title_vi: Đếm nghịch thế
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [sorting, divide-and-conquer]
+sample_count: 2

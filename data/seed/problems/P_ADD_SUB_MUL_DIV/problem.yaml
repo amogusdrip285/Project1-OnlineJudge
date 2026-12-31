@@ -1,8 +1,11 @@
 code: P_ADD_SUB_MUL_DIV
 title: Week 1 - Add Subtract Multiplication Division of A and B
+title_vi: Tuần 1 - Cộng, trừ, nhân, chia A và B
 level: easy
 time_limit_ms: 1000
 memory_limit_mb: 256
 max_points: 100
 order_index: 1
 sample_count: 1
+tags: [math, basics]
+is_practice: true

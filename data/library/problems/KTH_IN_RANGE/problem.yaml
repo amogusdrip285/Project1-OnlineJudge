@@ -1,0 +1,8 @@
+code: KTH_IN_RANGE
+title: k-th smallest in a range
+title_vi: Số nhỏ thứ k trong đoạn
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [parallel-binary-search, segment-tree]
+sample_count: 1

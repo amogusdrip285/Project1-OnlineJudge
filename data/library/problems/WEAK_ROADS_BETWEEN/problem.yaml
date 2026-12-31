@@ -1,0 +1,8 @@
+code: WEAK_ROADS_BETWEEN
+title: Critical roads on every route
+title_vi: Đường trọng yếu giữa hai nơi
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, bridges, lca]
+sample_count: 1

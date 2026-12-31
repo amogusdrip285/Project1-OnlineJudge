@@ -1,0 +1,8 @@
+code: STILL_CHAMPION
+title: "Can they still win the league?"
+title_vi: "Còn cơ hội vô địch không?"
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [flow, graphs]
+sample_count: 2

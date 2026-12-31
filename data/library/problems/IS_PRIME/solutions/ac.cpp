@@ -1,0 +1,19 @@
+#include <bits/stdc++.h>
+using namespace std;
+using ll = long long;
+
+int main() {
+    int t;
+    cin >> t;
+    while (t--) {
+        int n;
+        cin >> n;
+        bool prime = n > 1;
+        for (ll d = 2; d * d <= n; d++)
+            if (n % d == 0) {
+                prime = false;
+                break;
+            }
+        cout << (prime ? "YES" : "NO") << "\n";
+    }
+}

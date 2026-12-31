@@ -1,0 +1,8 @@
+code: LONG_LCS
+title: A short and a very long word
+title_vi: Một từ ngắn và một từ rất dài
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, strings]
+sample_count: 2

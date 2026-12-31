@@ -1,0 +1,8 @@
+code: CONCERT_TICKETS
+title: Tickets for the concert
+title_vi: Vé xem hoà nhạc
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [binary-search, heaps]
+sample_count: 1

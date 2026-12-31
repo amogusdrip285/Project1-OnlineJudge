@@ -1,0 +1,8 @@
+code: RUN_LENGTH
+title: Shorter writing
+title_vi: Viết gọn xâu ký tự
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [strings]
+sample_count: 2

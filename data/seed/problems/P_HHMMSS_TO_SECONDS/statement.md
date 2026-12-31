@@ -5,13 +5,3 @@ One line `hh:mm:ss` (00 ≤ hh ≤ 99, 00 ≤ mm ≤ 59, 00 ≤ ss ≤ 59), alwa
 
 ### Output
 The total number of seconds `hh * 3600 + mm * 60 + ss`.
-
-### Example
-Input:
-```
-01:02:03
-```
-Output:
-```
-3723
-```

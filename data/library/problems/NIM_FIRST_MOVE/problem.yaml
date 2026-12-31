@@ -1,0 +1,8 @@
+code: NIM_FIRST_MOVE
+title: Winning first moves
+title_vi: Nước đi đầu tiên chiến thắng
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [games, bits]
+sample_count: 2

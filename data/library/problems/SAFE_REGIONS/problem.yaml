@@ -1,0 +1,8 @@
+code: SAFE_REGIONS
+title: Two ways to every friend
+title_vi: Luôn có hai đường đi
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [graphs, bridges]
+sample_count: 2

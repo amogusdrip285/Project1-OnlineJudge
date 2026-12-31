@@ -1,0 +1,8 @@
+code: COIN_BOARD_GAME
+title: A walk for two players
+title_vi: Đường đi của hai người chơi
+level: medium
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [games, dp, grids]
+sample_count: 2

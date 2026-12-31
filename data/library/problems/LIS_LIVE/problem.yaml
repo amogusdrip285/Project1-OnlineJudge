@@ -1,0 +1,8 @@
+code: LIS_LIVE
+title: Longest rising row, many times
+title_vi: Dãy tăng dài nhất sau mỗi bước
+level: hard
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [dp, binary-search]
+sample_count: 2

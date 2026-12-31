@@ -1,0 +1,8 @@
+code: COMMON_CARDS
+title: Cards that both have
+title_vi: Những thẻ cả hai cùng có
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [two-pointers]
+sample_count: 2

@@ -1,0 +1,8 @@
+code: XOR_UP_TO
+title: XOR from a to b
+title_vi: XOR từ a đến b
+level: easy
+time_limit_ms: 2000
+memory_limit_mb: 256
+tags: [bits, math]
+sample_count: 1
