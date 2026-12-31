@@ -1,34 +1,34 @@
 
-import {
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
-import Layout from "./components/layout/Layout";
-import PlaceholderPage from "./pages/PlaceholderPage";
+import LoginPage from "./pages/LoginPage";
 import ContestPage from "./pages/ContestPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import ProtectedRoute from "./auth/ProtectedRoute";
+import ContestListPage from "./pages/ContestListPage";
+import ProblemPage from "./pages/ProblemPage";
+import SubmissionPage from "./pages/SubmissionPage";
 
 function App() {
   return (
     <Routes>
-      {/* Login */}
-      <Route
-        path="/login"
-        element={<PlaceholderPage title="Login" />}
-      />
+      {/* Public page */}
+      <Route path="/login" element={<LoginPage />} />
 
-      {/* Main application layout */}
-      <Route element={<Layout />}>
+      {/* Protected pages */}
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/"
+          element={<Navigate to="/contests" replace />}
+        />
+
         {/* Contest list */}
         <Route
           path="/contests"
-          element={
-            <PlaceholderPage title="Programming Contests" />
-          }
+          element={<ContestListPage />}
         />
 
-        {/* Contest details: tabs controlled by query params */}
+        {/* Contest details */}
         <Route
           path="/contests/:contestId"
           element={<ContestPage />}
@@ -37,30 +37,20 @@ function App() {
         {/* Problem details */}
         <Route
           path="/contests/:contestId/problems/:problemId"
-          element={
-            <PlaceholderPage title="Problem Details" />
-          }
+          element={<ProblemPage />}
         />
 
         {/* Submission details */}
         <Route
           path="/submissions/:submissionId"
-          element={
-            <PlaceholderPage title="Submission Details" />
-          }
+          element={<SubmissionPage />}
         />
       </Route>
 
-      {/* Default redirect */}
-      <Route
-        path="/"
-        element={<Navigate to="/contests" replace />}
-      />
-
-      {/* Unknown routes */}
+      {/* Not found */}
       <Route
         path="*"
-        element={<Navigate to="/contests" replace />}
+        element={<PlaceholderPage title="Page Not Found" />}
       />
     </Routes>
   );

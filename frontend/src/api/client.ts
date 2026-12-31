@@ -1,12 +1,25 @@
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
+import type { ApiErrorResponse } from "./types";
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api"
+).replace(/\/+$/, "");
 
 const TOKEN_KEY = "oj_token";
 
-interface ApiErrorBody {
+interface RequestOptions extends Omit<RequestInit, "headers"> {
+  headers?: HeadersInit;
+  /**
+   * Set false for public requests such as login.
+   * When false, no JWT is attached and 401 does not trigger redirect.
+   */
+  auth?: boolean;
+}
+
+interface ErrorBody {
   code?: string;
   message?: string;
+  error?: ApiErrorResponse;
 }
 
 export class ApiError extends Error {
@@ -21,65 +34,136 @@ export class ApiError extends Error {
   }
 }
 
-interface RequestOptions extends RequestInit {
-  skipAuth?: boolean;
+function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken(): void {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+function redirectToLogin(): void {
+  const currentPath =
+    window.location.pathname +
+    window.location.search +
+    window.location.hash;
+
+  // Avoid redirecting repeatedly if already on the login page.
+  if (window.location.pathname === "/login") {
+    return;
+  }
+
+  const next = encodeURIComponent(currentPath);
+  window.location.replace(`/login?next=${next}`);
+}
+
+async function readResponseBody(
+  response: Response,
+): Promise<unknown> {
+  if (response.status === 204) {
+    return null;
+  }
+
+  const contentType = response.headers.get("content-type");
+
+  if (!contentType?.includes("application/json")) {
+    return null;
+  }
+
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+function createApiError(
+  status: number,
+  body: unknown,
+): ApiError {
+  const data = (body ?? {}) as ErrorBody;
+
+  // Support the API error envelope and its nested error object.
+  const errorData = data.error ?? data;
+
+  if (status === 413) {
+    return new ApiError(
+      status,
+      errorData.code || "SOURCE_TOO_LARGE",
+      "Source code is too large (max 64 KB)",
+    );
+  }
+
+  return new ApiError(
+    status,
+    errorData.code || "HTTP_ERROR",
+    errorData.message || `Request failed with status ${status}`,
+  );
 }
 
 export async function apiRequest<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { skipAuth = false, headers, ...requestOptions } = options;
+  const {
+    auth = true,
+    headers: customHeaders,
+    ...requestOptions
+  } = options;
 
-  const token = localStorage.getItem(TOKEN_KEY);
+  const headers = new Headers(customHeaders);
 
-  const requestHeaders = new Headers(headers);
-
-  if (requestOptions.body && !requestHeaders.has("Content-Type")) {
-    requestHeaders.set("Content-Type", "application/json");
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json");
   }
 
-  if (token && !skipAuth) {
-    requestHeaders.set("Authorization", `Bearer ${token}`);
+  if (
+    requestOptions.body &&
+    !(requestOptions.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
+    headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...requestOptions,
-    headers: requestHeaders,
-  });
+  if (auth) {
+    const token = getToken();
 
-  if (response.status === 401 && !skipAuth) {
-    localStorage.removeItem(TOKEN_KEY);
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
 
-    const next = window.location.pathname + window.location.search;
+  let response: Response;
 
-    window.location.replace(
-      `/login?next=${encodeURIComponent(next)}`,
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...requestOptions,
+      headers,
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      "NETWORK_ERROR",
+      "Cannot connect to the server. Please try again.",
     );
   }
 
-  if (!response.ok) {
-    let errorBody: ApiErrorBody = {};
+  const body = await readResponseBody(response);
 
-    try {
-      errorBody = await response.json();
-    } catch {
-      // Response does not contain valid JSON.
+  if (!response.ok) {
+    const error = createApiError(response.status, body);
+
+    if (response.status === 401 && auth) {
+      clearToken();
+      redirectToLogin();
     }
 
-    const code = errorBody.code ?? "HTTP_ERROR";
-
-    const message =
-      response.status === 413
-        ? "Source code is too large (max 64 KB)"
-        : errorBody.message ?? response.statusText ?? "Request failed";
-
-    throw new ApiError(response.status, code, message);
+    throw error;
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return (await response.json()) as T;
+  return body as T;
 }
