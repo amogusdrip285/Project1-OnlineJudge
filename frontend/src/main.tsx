@@ -1,33 +1,27 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-
-import App from './App';
-import './index.css';
+import { createQueryClient } from './api/queryClient'
+import App from './App'
+import { AppProviders } from './AppProviders'
+import './i18n'
+import './index.css'
 
 async function bootstrap() {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const { worker } = await import('./mocks/browser');
-
-    await worker.start({
-      onUnhandledRequest: 'warn',
-    });
-
-    console.log('[MSW] Started successfully');
+    const { worker } = await import('./mocks/browser')
+    await worker.start({ onUnhandledRequest: 'bypass' })
   }
-
-  ReactDOM.createRoot(
-    document.getElementById('root')!,
-  ).render(
-    <React.StrictMode>
-      <BrowserRouter>
-        <App />
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AppProviders client={createQueryClient()}>
+          <App />
+        </AppProviders>
       </BrowserRouter>
-    </React.StrictMode>,
-  );
+    </StrictMode>,
+  )
 }
 
-bootstrap().catch((error) => {
-  console.error('[Frontend] Bootstrap failed:', error);
-});
+void bootstrap()

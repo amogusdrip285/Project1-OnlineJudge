@@ -1,0 +1,566 @@
+{
+  "actions": {
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "copied": "Đã sao chép",
+    "delete": "Xóa",
+    "retry": "Thử lại",
+    "save": "Lưu thay đổi"
+  },
+  "nav": {
+    "main": "Menu chính",
+    "skip": "Đến nội dung chính",
+    "openMenu": "Mở menu",
+    "home": "Trang chủ",
+    "contests": "Kỳ thi",
+    "roadmap": "Lộ trình",
+    "practice": "Luyện tập",
+    "manage": "Quản lý",
+    "adminContests": "Quản lý kỳ thi",
+    "adminProblems": "Bài tập",
+    "adminUsers": "Người dùng",
+    "account": "Tài khoản của {{name}}",
+    "profile": "Hồ sơ",
+    "signOut": "Đăng xuất",
+    "submissions": "Bài đã nộp"
+  },
+  "preferences": {
+    "useLight": "Dùng giao diện sáng",
+    "useDark": "Dùng giao diện tối"
+  },
+  "level": {
+    "easy": "Dễ",
+    "medium": "Trung bình",
+    "hard": "Khó"
+  },
+  "role": {
+    "student": "Sinh viên",
+    "admin": "Quản trị viên"
+  },
+  "status": {
+    "PENDING": "Đang chờ",
+    "JUDGING": "Đang chấm",
+    "AC": "Chính xác",
+    "PARTIAL": "Đúng một phần",
+    "WA": "Sai kết quả",
+    "TLE": "Quá thời gian",
+    "MLE": "Quá bộ nhớ",
+    "RE": "Lỗi khi chạy",
+    "CE": "Lỗi biên dịch",
+    "SE": "Lỗi hệ thống chấm",
+    "partialShort": "Một phần"
+  },
+  "contestStatus": {
+    "upcoming": "Sắp diễn ra",
+    "running": "Đang diễn ra",
+    "ended": "Đã kết thúc"
+  },
+  "countdown": {
+    "startsIn": "Bắt đầu sau",
+    "endsIn": "Kết thúc sau",
+    "ended": "Kỳ thi đã kết thúc",
+    "noLimit": "Không giới hạn thời gian",
+    "days_other": "{{count}} ngày"
+  },
+  "states": {
+    "errorTitle": "Không tải được nội dung"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "body": "Liên kết có thể đã cũ, hoặc bạn không có quyền xem trang này.",
+    "action": "Đến danh sách kỳ thi"
+  },
+  "errors": {
+    "UNKNOWN": "Đã có lỗi xảy ra. Hãy tải lại trang và thử lại.",
+    "NETWORK_ERROR": "Không kết nối được với máy chủ. Hãy kiểm tra mạng và thử lại.",
+    "HTTP_ERROR": "Máy chủ trả lời không đúng. Hãy thử lại sau một phút.",
+    "INTERNAL_ERROR": "Máy chủ gặp sự cố. Hãy thử lại sau một phút.",
+    "UNAUTHORIZED": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
+    "FORBIDDEN": "Bạn không có quyền thực hiện việc này.",
+    "NOT_FOUND": "Nội dung không tồn tại hoặc bạn không có quyền xem.",
+    "SOURCE_TOO_LARGE": "Mã nguồn quá dài. Giới hạn là 64 KB.",
+    "INPUT_TOO_LARGE": "Dữ liệu vào quá dài. Giới hạn là 64 KB.",
+    "FILE_TOO_LARGE": "Tệp quá lớn.",
+    "RATE_LIMITED": "Hãy đợi {{seconds}} giây rồi thử lại.",
+    "CONTEST_NOT_STARTED": "Kỳ thi chưa bắt đầu.",
+    "CONTEST_ENDED": "Kỳ thi đã kết thúc.",
+    "LEADERBOARD_HIDDEN": "Bảng xếp hạng của kỳ thi này đang bị ẩn.",
+    "STORAGE_ERROR": "Máy chủ không lưu được tệp. Hãy thử lại.",
+    "EMAIL_INVALID": "Email này không hợp lệ. Ví dụ đúng: ten@gmail.com",
+    "EMAIL_TAKEN": "Email này đã có tài khoản. Hãy đăng nhập hoặc dùng email khác.",
+    "USERNAME_TAKEN": "Tên đăng nhập này đã có người dùng."
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "hint": "Chào mừng bạn quay lại.",
+    "action": "Đăng nhập",
+    "username": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "wrong": "Sai tên đăng nhập hoặc mật khẩu.",
+    "noAccount": "Chưa có tài khoản?"
+  },
+  "register": {
+    "title": "Tạo tài khoản",
+    "hint": "Mỗi email dùng cho một tài khoản.",
+    "action": "Đăng ký",
+    "haveAccount": "Đã có tài khoản?",
+    "fullName": "Họ và tên",
+    "nameNeeded": "Nhập họ và tên của bạn.",
+    "usernameHint": "Tên này hiện trên bảng xếp hạng.",
+    "usernameRule": "Từ 3 đến 50 ký tự: chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch nối.",
+    "email": "Email",
+    "emailHint": "Chỉ giảng viên xem được email của bạn.",
+    "passwordRule_other": "Ít nhất {{count}} ký tự",
+    "passwordTooLong": "Mật khẩu quá dài."
+  },
+  "landing": {
+    "title": "Học lập trình bằng cách tự tay giải bài",
+    "lead": "Bắt đầu từ bài cộng hai số, rồi đi dần đến những thuật toán trong các kỳ thi lập trình. Mỗi test bạn qua, quả bóng lại bay cao thêm một chút.",
+    "register": "Tạo tài khoản",
+    "accounts": "Miễn phí, chỉ cần một địa chỉ email.",
+    "learn": {
+      "title": "Bảy cấp độ, học từng bước một",
+      "lead": "Mỗi cấp độ gồm các chủ đề ngắn, mỗi chủ đề có bài để luyện tập.",
+      "level": "Cấp độ {{number}}",
+      "first": {
+        "title": "Những chương trình đầu tiên",
+        "topics": "Nhập xuất, điều kiện, vòng lặp, mảng, xâu ký tự"
+      },
+      "essential": {
+        "title": "Đơn giản nhưng thiết yếu",
+        "topics": "Đệ quy, mảng cộng dồn, sắp xếp, tham lam"
+      },
+      "techniques": {
+        "title": "Các kỹ thuật then chốt",
+        "topics": "Tìm kiếm nhị phân, hai con trỏ, quy hoạch động"
+      },
+      "foundations": {
+        "title": "Nền tảng",
+        "topics": "Đồ thị, cây, số học"
+      },
+      "tools": {
+        "title": "Công cụ nâng cao",
+        "topics": "Đường đi ngắn nhất, cây phân đoạn, băm"
+      },
+      "contest": {
+        "title": "Trình độ thi đấu",
+        "topics": "Chia căn, quy hoạch động chữ số, trò chơi"
+      },
+      "expert": {
+        "title": "Chủ đề chuyên sâu",
+        "topics": "Luồng cực đại, trọng tâm cây, đa thức"
+      }
+    },
+    "steps": {
+      "title": "Cách làm một bài",
+      "read": {
+        "title": "Đọc đề",
+        "body": "Xem các ví dụ và thử tính bằng tay trước."
+      },
+      "try": {
+        "title": "Chạy thử",
+        "body": "Chạy với ví dụ hoặc dữ liệu của bạn, bao nhiêu lần cũng được."
+      },
+      "submit": {
+        "title": "Nộp bài",
+        "body": "Bài qua 7 trên 10 test được 70% số điểm."
+      },
+      "fix": {
+        "title": "Rút kinh nghiệm từ lỗi sai",
+        "body": "Xem test nào sai, sửa rồi nộp lại. Chỉ tính lần nộp tốt nhất."
+      }
+    }
+  },
+  "demo": {
+    "title": "Thử với một bài thật",
+    "task": "Cho a và b (tối đa 10⁹), in ra a + b, a − b, a × b và a ÷ b.",
+    "storeAs": "Lưu các số bằng kiểu",
+    "judge": "Chấm bài",
+    "partial": "50 trên 100 điểm. Tích vượt quá kiểu int nên các test lớn bị sai.",
+    "accepted": "100 trên 100 điểm. Số nguyên 64 bit chứa được tích."
+  },
+  "home": {
+    "greeting": "Xin chào, {{name}}",
+    "progress": "Số bài đã giải: {{solved}}. Số lần nộp: {{submissions}}.",
+    "firstSteps": "Mở một bài bên dưới, viết lời giải và nộp. Bạn có thể thử bao nhiêu lần cũng được.",
+    "openContest": "Vào kỳ thi",
+    "upcoming": "Sắp diễn ra",
+    "noneRunning": "Không có kỳ thi nào đang diễn ra",
+    "noneRunningBody": "Các bài luyện tập luôn mở.",
+    "roadmapNext": "Tiếp theo trong lộ trình",
+    "openRoadmap": "Mở lộ trình",
+    "goPractice": "Luyện tập",
+    "welcomeBack": "Rất vui được gặp lại bạn. Hôm nay mình học gì nhỉ?",
+    "solved": "bài đã giải",
+    "submissions": "lần nộp bài",
+    "activeDays": "ngày luyện tập"
+  },
+  "contests": {
+    "manage": "Quản lý kỳ thi",
+    "manageOne": "Quản lý",
+    "problemCount_other": "{{count}} bài",
+    "empty": "Chưa có kỳ thi nào",
+    "emptyBody": "Kỳ thi sẽ xuất hiện ở đây khi giảng viên mở cho bạn.",
+    "locked": "Kỳ thi chưa bắt đầu",
+    "lockedBody": "Đề bài sẽ mở lúc {{time}}. Trang này tự cập nhật."
+  },
+  "tabs": {
+    "problems": "Bài tập",
+    "submissions": "Bài nộp",
+    "leaderboard": "Bảng xếp hạng",
+    "settings": "Cài đặt",
+    "participants": "Thí sinh",
+    "announcements": "Thông báo"
+  },
+  "points": {
+    "ofMax": "trên {{max}} điểm",
+    "earnedOfMax": "{{earned}} trên {{max}} điểm"
+  },
+  "rack": {
+    "label": "Tiến độ của bạn, mỗi bài một quả bóng",
+    "problem": "{{letter}}. {{title}}: {{earned}} trên {{max}} điểm"
+  },
+  "problems": {
+    "problem": "Bài",
+    "level": "Độ khó",
+    "points": "Điểm",
+    "solvedAttempted": "Đã giải / đã thử",
+    "complete": "Đã giải",
+    "search": "Tìm theo tên hoặc mã bài",
+    "empty": "Chưa có bài nào",
+    "emptyBody": "Các bài sẽ xuất hiện ở đây khi được thêm vào kỳ thi.",
+    "noMatch": "Không có kết quả cho “{{search}}”",
+    "noMatchBody": "Hãy thử một phần của tên hoặc mã bài."
+  },
+  "leaderboard": {
+    "rank": "Hạng",
+    "total": "Tổng",
+    "solved": "Đã giải",
+    "you": "bạn",
+    "problem": "{{code}}, {{max}} điểm",
+    "reachedAt": "Đạt được lúc {{time}}",
+    "attempts_other": "{{count}} lần nộp",
+    "empty": "Chưa có ai nộp bài",
+    "emptyBody": "Hãy là người đầu tiên: bảng xếp hạng bắt đầu từ bài nộp đầu tiên."
+  },
+  "announcements": {
+    "title": "Thông báo",
+    "new": "Thông báo mới: {{title}}",
+    "empty": "Chưa có thông báo",
+    "emptyBody": "Đính chính và gợi ý của giảng viên sẽ xuất hiện ở đây.",
+    "write": "Viết thông báo",
+    "message": "Nội dung",
+    "post": "Đăng",
+    "posted": "Đã đăng. Sinh viên sẽ thấy trong vòng một phút.",
+    "deleteTitle": "Xóa “{{title}}”?",
+    "deleteBody": "Sinh viên sẽ không còn thấy thông báo này."
+  },
+  "problem": {
+    "timeLimit": "Thời gian",
+    "memoryLimit": "Bộ nhớ",
+    "sample": "Ví dụ {{number}}",
+    "input": "Dữ liệu vào",
+    "output": "Kết quả",
+    "copyInput": "Sao chép dữ liệu vào",
+    "copyOutput": "Sao chép kết quả",
+    "floatNote": "Các số được phép sai khác đáp án tối đa {{epsilon}}.",
+    "backToContest": "Về kỳ thi",
+    "previous": "Bài trước",
+    "next": "Bài tiếp theo",
+    "resize": "Thay đổi độ rộng đề bài",
+    "statementTab": "Đề bài",
+    "codeTab": "Mã nguồn",
+    "resultsTab": "Kết quả mọi người",
+    "showHint": "Xem gợi ý",
+    "hideHint": "Ẩn gợi ý"
+  },
+  "workspace": {
+    "editor": "Trình soạn mã",
+    "saved": "Đã lưu nháp",
+    "saving": "Đang lưu nháp…",
+    "more": "Tùy chọn khác",
+    "run": "Chạy thử",
+    "submit": "Nộp bài",
+    "wait": "Đợi {{seconds}} giây",
+    "closed": "Kỳ thi đã kết thúc. Bạn có thể đọc đề nhưng không thể chạy thử hoặc nộp bài.",
+    "tryTab": "Chạy thử",
+    "resultTab": "Kết quả chấm",
+    "openSubmission": "Mở bài nộp",
+    "noResult": "Nộp bài để xem mã của bạn qua được bao nhiêu test.",
+    "loadLast": "Tải bài nộp gần nhất",
+    "loadLastTitle": "Tải bài nộp gần nhất của bạn?",
+    "loadLastAction": "Tải",
+    "reset": "Làm lại từ đầu",
+    "resetTitle": "Làm lại từ mẫu trống?",
+    "resetAction": "Làm lại",
+    "replaceBody": "Mã trong trình soạn sẽ bị thay thế.",
+    "noSubmission": "Bạn chưa nộp bài này lần nào.",
+    "sameAsLast": "Trình soạn đang có đúng bài nộp gần nhất của bạn."
+  },
+  "run": {
+    "input": "Dữ liệu vào",
+    "hint": "Chạy mã với dữ liệu này. Chạy thử không tính là nộp bài.",
+    "running": "Đang chạy…",
+    "output": "Kết quả ({{time}}, {{memory}})",
+    "stderr": "Thông báo lỗi",
+    "systemError": "Hệ thống chấm không chạy được. Đây không phải lỗi của bạn: hãy thử lại.",
+    "matchesSample": "Khớp với kết quả của ví dụ.",
+    "differsFromSample": "Khác với kết quả của ví dụ."
+  },
+  "tests": {
+    "label": "Kết quả từng test",
+    "cell": "Test {{number}}: {{verdict}}"
+  },
+  "submissions": {
+    "empty": "Chưa có bài nộp",
+    "emptyBody": "Mọi bài bạn nộp trong kỳ thi này được liệt kê ở đây."
+  },
+  "submission": {
+    "title": "Bài nộp {{id}}",
+    "result": "Kết quả",
+    "student": "Sinh viên",
+    "score": "Điểm",
+    "language": "Ngôn ngữ",
+    "time": "Thời gian",
+    "memory": "Bộ nhớ",
+    "submittedAt": "Nộp lúc",
+    "meta": "bài nộp {{id}} bằng {{language}}, {{time}}",
+    "scoreOf": "{{score}} trên {{max}} điểm",
+    "summary": "Qua {{passed}} trên {{total}} test, {{time}}, {{memory}}",
+    "systemError": "Hệ thống chấm gặp lỗi với bài nộp này. Đây không phải lỗi của bạn: hãy nộp lại hoặc báo cho giảng viên.",
+    "compilerOutput": "Thông báo của trình biên dịch",
+    "failedSample": "Test {{number}}: {{verdict}}",
+    "expected": "Kết quả đúng",
+    "yourOutput": "Kết quả của bạn",
+    "sourceCode": "Mã nguồn",
+    "copyCode": "Sao chép mã",
+    "openProblem": "Mở đề bài",
+    "tests": "Test đúng"
+  },
+  "roadmap": {
+    "lead": "Học thuật toán theo thứ tự, từ chương trình đầu tiên đến các chủ đề chuyên sâu. Giải bài của mỗi cấp độ để nâng quả bóng của cấp độ đó lên.",
+    "levels": "Các cấp độ",
+    "progress": "Tiến độ của bạn",
+    "count": "{{solved}} trên {{total}}",
+    "solvedOf": "Đã giải {{solved}} trên {{total}} bài",
+    "start": "Bắt đầu với {{title}}",
+    "continue": "Tiếp tục với {{title}}",
+    "finished": "Bạn đã giải hết tất cả các bài. Rất giỏi!",
+    "levelTitle": "Cấp độ {{number}}: {{title}}",
+    "problemsOf": "Các bài về {{topic}}",
+    "solvedCount": "Đã giải {{solved}} trên {{total}}",
+    "showMore_other": "Xem thêm {{count}} bài",
+    "showMoreOf_other": "Xem thêm {{count}} bài: {{topic}}",
+    "showLess": "Thu gọn",
+    "showLessOf": "Thu gọn: {{topic}}",
+    "empty": "Lộ trình chưa sẵn sàng",
+    "emptyBody": "Lộ trình sẽ hiện ở đây sau khi nạp thư viện bài tập."
+  },
+  "practice": {
+    "title": "Luyện tập",
+    "lead": "Những bài bạn có thể giải bất cứ lúc nào, ngoài kỳ thi.",
+    "topic": "Chủ đề",
+    "anyTopic": "Mọi chủ đề",
+    "anyLevel": "Mọi độ khó",
+    "solvedBy_zero": "Chưa có ai giải",
+    "solvedBy_other": "{{count}} người đã giải",
+    "empty": "Chưa có bài luyện tập",
+    "emptyBody": "Các bài sẽ xuất hiện ở đây khi giảng viên thêm vào.",
+    "noMatch": "Không có bài nào khớp bộ lọc",
+    "noMatchBody": "Bỏ bớt bộ lọc để xem thêm."
+  },
+  "profile": {
+    "activity": "Hoạt động",
+    "activityTotal_other": "{{count}} lần nộp trong 90 ngày qua",
+    "activityDay_other": "{{count}} lần nộp ngày {{date}}",
+    "less": "Ít",
+    "more": "Nhiều",
+    "byVerdict": "Bài nộp theo kết quả",
+    "byLanguage": "Bài nộp theo ngôn ngữ"
+  },
+  "password": {
+    "title": "Đổi mật khẩu",
+    "current": "Mật khẩu hiện tại",
+    "new": "Mật khẩu mới",
+    "repeat": "Nhập lại mật khẩu mới",
+    "rule_other": "Ít nhất {{count}} ký tự",
+    "mismatch": "Hai mật khẩu không giống nhau.",
+    "wrongCurrent": "Mật khẩu hiện tại không đúng.",
+    "changed": "Đã đổi mật khẩu.",
+    "action": "Đổi mật khẩu"
+  },
+  "pager": {
+    "range": "{{from}}–{{to}} trên {{total}}",
+    "rowsPerPage": "Số dòng mỗi trang",
+    "rows_other": "{{count}} dòng mỗi trang"
+  },
+  "rejudge": {
+    "action": "Chấm lại",
+    "all": "Chấm lại tất cả",
+    "oneTitle": "Chấm lại bài nộp này?",
+    "oneBody": "Kết quả hiện tại bị xóa và mã được chấm lại với bộ test hiện nay.",
+    "allTitle_other": "Chấm lại {{count}} bài nộp?",
+    "allBody": "Mọi kết quả của “{{title}}” trong kỳ thi này bị xóa và chấm lại. Điểm và bảng xếp hạng sẽ thay đổi trong lúc chấm.",
+    "started": "Đã gửi chấm lại.",
+    "startedCount_other": "Đã gửi chấm lại {{count}} bài nộp."
+  },
+  "plagiarism": {
+    "check": "So sánh lời giải",
+    "title": "Lời giải giống nhau",
+    "lead": "Độ giống cao là lý do để xem kỹ hơn, không phải bằng chứng sao chép. Bài ngắn thường có lời giải giống nhau.",
+    "running": "Đang so sánh lời giải tốt nhất của từng sinh viên…",
+    "failed": "So sánh thất bại. Hãy chạy lại từ trang kỳ thi.",
+    "none": "Không có lời giải giống nhau",
+    "noneBody": "Không có hai sinh viên nào nộp mã tương tự nhau.",
+    "pair": "{{a}} và {{b}}",
+    "openSubmission": "Bài nộp {{id}}",
+    "codeOf": "Mã của {{name}}"
+  },
+  "import": {
+    "title": "Nhập danh sách sinh viên",
+    "lead": "Tải lên tệp CSV có các cột username, full_name và password. Sinh viên đã có tài khoản được giữ nguyên.",
+    "leadContest": "Tải lên tệp CSV có các cột username, full_name và password. Sinh viên mới và cũ trong tệp đều được thêm vào kỳ thi này.",
+    "choose": "Chọn tệp CSV",
+    "template": "Tải tệp mẫu",
+    "done": "Tài khoản đã tạo: {{created}}. Đã có từ trước: {{existing}}.",
+    "joined_other": "Đã thêm {{count}} sinh viên vào kỳ thi này.",
+    "failed": "Chưa nhập gì cả. Hãy sửa các dòng sau và tải tệp lên lại.",
+    "line": "Dòng {{line}}: {{reason}}"
+  },
+  "participants": {
+    "publicNote": "Kỳ thi này công khai nên mọi người dùng đều vào được. Danh sách dưới đây chỉ có tác dụng khi bạn chuyển sang riêng tư.",
+    "find": "Tìm sinh viên theo tên hoặc tên đăng nhập",
+    "noUser": "Không tìm thấy người dùng",
+    "add": "Thêm",
+    "added_other": "Đã thêm {{count}} thí sinh.",
+    "empty": "Chưa có thí sinh",
+    "emptyBody": "Thêm từng sinh viên, hoặc nhập cả lớp ở bên dưới.",
+    "remove": "Xóa khỏi kỳ thi",
+    "removeName": "Xóa {{name}} khỏi kỳ thi",
+    "removeTitle": "Xóa {{name}} khỏi kỳ thi này?",
+    "removeBody": "Sinh viên mất quyền truy cập nếu kỳ thi là riêng tư. Các bài đã nộp được giữ lại."
+  },
+  "testcases": {
+    "title": "Bộ test",
+    "count_other": "Bài này có {{count}} test.",
+    "none": "Bài này chưa có test nên chưa thể chấm bài nộp.",
+    "format": "Tải lên tệp zip gồm 1.in, 1.out, 2.in, 2.out, v.v., không có thư mục con. Những test đầu có thể hiện cho sinh viên làm ví dụ.",
+    "samples": "Số test làm ví dụ",
+    "choose": "Chọn tệp zip",
+    "uploaded_other": "Đã tải lên {{count}} test.",
+    "replaceTitle_other": "Thay thế {{count}} test hiện tại?",
+    "replaceBody": "Kết quả từng test của các bài đã nộp sẽ bị xóa. Điểm giữ nguyên cho đến khi bạn chấm lại.",
+    "replaceAction": "Thay thế"
+  },
+  "checker": {
+    "exact": "Khớp chính xác",
+    "float": "Số có sai số",
+    "custom": "Trình chấm riêng",
+    "exactHint": "Bỏ qua dấu cách cuối dòng và các dòng trống ở cuối.",
+    "floatHint": "Các số được phép sai khác trong mức sai số, tuyệt đối hoặc tương đối.",
+    "customHint": "Chương trình chấm của bạn quyết định.",
+    "customLater": "Bạn có thể tải trình chấm riêng lên sau khi tạo bài.",
+    "format": "Dành cho bài có nhiều đáp án đúng. Tải lên một tệp C++; có sẵn testlib.h. Chương trình nhận dữ liệu vào, kết quả của sinh viên và đáp án, trả về 0 nếu đúng và 1 nếu sai.",
+    "choose": "Chọn checker.cpp",
+    "replace": "Thay checker.cpp",
+    "uploaded": "Đã tải lên và đang dùng trình chấm."
+  },
+  "admin": {
+    "saved": "Đã lưu thay đổi.",
+    "title": "Tiêu đề",
+    "code": "Mã",
+    "codeHint": "Chữ không dấu, số, - và _. Không thể đổi về sau.",
+    "codeFixed": "Không thể đổi mã.",
+    "markdownHint": "Có thể dùng Markdown. Trích dẫn (>) ở cuối đề sẽ thành gợi ý, chỉ hiện khi người đọc bấm mở.",
+    "contest": "Kỳ thi",
+    "status": "Trạng thái",
+    "starts": "Bắt đầu",
+    "ends": "Kết thúc",
+    "startHint": "Theo giờ máy bạn. Để trống để mở ngay.",
+    "endHint": "Theo giờ máy bạn. Để trống nếu không giới hạn.",
+    "badRange": "Thời điểm kết thúc phải sau khi bắt đầu.",
+    "description": "Mô tả",
+    "public": "Mở cho mọi người",
+    "publicHint": "Mọi người dùng đã đăng nhập đều thấy kỳ thi này.",
+    "privateHint": "Chỉ thí sinh thấy kỳ thi này.",
+    "showLeaderboard": "Cho sinh viên xem bảng xếp hạng",
+    "newContest": "Kỳ thi mới",
+    "createContest": "Tạo kỳ thi",
+    "contestCreated": "Đã tạo kỳ thi. Bây giờ hãy thêm bài.",
+    "noContests": "Chưa có kỳ thi nào",
+    "noContestsBody": "Tạo một kỳ thi, rồi thêm bài và sinh viên.",
+    "exportScores": "Xuất bảng điểm",
+    "viewContest": "Xem như sinh viên",
+    "findProblem": "Tìm bài theo tên hoặc mã",
+    "noProblemFound": "Không tìm thấy bài nào",
+    "addProblem": "Thêm bài",
+    "problemAdded": "Đã thêm bài.",
+    "contestEmpty": "Kỳ thi này chưa có bài nào",
+    "contestEmptyBody": "Tìm bài ở trên, hoặc viết một bài mới.",
+    "tests": "Số test",
+    "noTests": "Chưa có",
+    "actions": "Thao tác",
+    "actionsFor": "Thao tác với {{title}}",
+    "editPoints": "Điểm và thứ tự",
+    "order": "Vị trí",
+    "orderHint": "Số nhỏ đứng trước.",
+    "pointsWarning": "Các bài đã chấm giữ nguyên mức điểm lúc chấm.",
+    "detach": "Bỏ khỏi kỳ thi",
+    "detachTitle": "Bỏ “{{title}}” khỏi kỳ thi này?",
+    "detachBody_other": "{{count}} bài đã nộp được giữ lại nhưng không còn được tính điểm.",
+    "detached": "Đã bỏ bài.",
+    "anyProblem": "Mọi bài",
+    "anyResult": "Mọi kết quả",
+    "searchStudent": "Tìm theo tên hoặc tên đăng nhập",
+    "noSubmissions": "Không có bài nộp nào",
+    "newProblem": "Bài mới",
+    "newProblemLead": "Viết đề trước. Bạn tải bộ test lên ở bước tiếp theo.",
+    "createProblem": "Tạo bài",
+    "problemCreated": "Đã tạo bài. Bây giờ hãy tải bộ test lên.",
+    "noProblems": "Chưa có bài nào",
+    "noProblemsBody": "Hãy viết bài đầu tiên.",
+    "statement": "Đề bài",
+    "statementVi": "Đề bài tiếng Việt",
+    "statementViHint": "Hiện cho người dùng trang bằng tiếng Việt. Để trống thì họ sẽ thấy đề bài chính.",
+    "titleVi": "Tên tiếng Việt",
+    "titleViHint": "Không bắt buộc. Nếu để trống, mọi người đều thấy tên chính.",
+    "preview": "Xem trước",
+    "statementTemplate": "Mô tả yêu cầu ở đây.\n\n### Dữ liệu vào\n\n\n### Kết quả\n\n",
+    "timeLimitMs": "Giới hạn thời gian (ms)",
+    "memoryLimitMb": "Giới hạn bộ nhớ (MB)",
+    "javaTime": "Java được gấp đôi thời gian này.",
+    "checker": "Cách so sánh kết quả",
+    "epsilon": "Sai số",
+    "tags": "Chủ đề",
+    "tagsHint": "Gõ chủ đề rồi nhấn Enter. Tối đa 10.",
+    "inPractice": "Có trong Luyện tập",
+    "inPracticeHint": "Mọi người có thể xem và giải bất cứ lúc nào. Hãy tắt với đề thi.",
+    "fullName": "Họ và tên",
+    "role": "Vai trò",
+    "createdAt": "Ngày tạo"
+  },
+  "history": {
+    "lead": "Tất cả những bài bạn đã nộp, trong kỳ thi và khi luyện tập.",
+    "anyResult": "Mọi kết quả",
+    "anyLanguage": "Mọi ngôn ngữ",
+    "noMatch": "Không có bài nộp nào khớp bộ lọc",
+    "emptyBody": "Hãy giải bài đầu tiên, bài nộp sẽ hiện ở đây."
+  },
+  "results": {
+    "filter": "Lọc theo kết quả",
+    "open": "Bài nộp {{id}}: {{result}}",
+    "hidden": "Kết quả của kỳ thi này đang được ẩn",
+    "hiddenBody": "Giảng viên đã tắt bảng xếp hạng, nên chỉ mình bạn thấy kết quả của bạn.",
+    "empty": "Chưa có ai thử bài này",
+    "emptyBody": "Hãy là người đầu tiên giải được.",
+    "solved": "người đã giải",
+    "tried": "người đã thử",
+    "submissions": "lần nộp",
+    "rate": "tỉ lệ đúng",
+    "fastest": "Lời giải nhanh nhất",
+    "all": "Tất cả bài nộp",
+    "who": "Người nộp"
+  }
+}
