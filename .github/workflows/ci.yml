@@ -129,7 +129,7 @@ jobs:
         run: |
           docker build --target prod -t oj-frontend-prod frontend
           docker run -d --name web -p 8080:8080 oj-frontend-prod
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8080/ | grep -q 'id="root"'
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8080/ | grep -q 'id="root"'
           docker rm -f web
       - name: End-to-end judge verify & 30-submission load test (3 workers)
         run: python3 judge/scripts/verify_stack.py
